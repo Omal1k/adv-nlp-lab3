@@ -1,0 +1,173 @@
+{
+  "reference": {
+    "n": 20,
+    "tau_0.9_equals_reference": 20,
+    "low_confidence_k1_equals_tau_1": 20,
+    "rows": [
+      {
+        "problem": 3,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 209
+      },
+      {
+        "problem": 5,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 323
+      },
+      {
+        "problem": 11,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 315
+      },
+      {
+        "problem": 15,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 301
+      },
+      {
+        "problem": 29,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 220
+      },
+      {
+        "problem": 32,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 166
+      },
+      {
+        "problem": 35,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 205
+      },
+      {
+        "problem": 37,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 424
+      },
+      {
+        "problem": 39,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 502
+      },
+      {
+        "problem": 55,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 198
+      },
+      {
+        "problem": 57,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 328
+      },
+      {
+        "problem": 58,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 252
+      },
+      {
+        "problem": 63,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 279
+      },
+      {
+        "problem": 71,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 206
+      },
+      {
+        "problem": 76,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 458
+      },
+      {
+        "problem": 77,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 326
+      },
+      {
+        "problem": 81,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 272
+      },
+      {
+        "problem": 82,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 315
+      },
+      {
+        "problem": 83,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 208
+      },
+      {
+        "problem": 84,
+        "tau_0.9_equals_reference": true,
+        "low_confidence_k1_equals_tau_1": true,
+        "reference_tokens": 276
+      }
+    ]
+  },
+  "batch": {
+    "n": 8,
+    "same_answer": 8,
+    "medians_over_all_commits": {
+      "top1_margin": 0.9931640625,
+      "distance_to_tau": 0.09755859374999998,
+      "confidence_gap": 0.01904296875
+    },
+    "rows": [
+      {
+        "problem": 3,
+        "same_answer": true
+      },
+      {
+        "problem": 5,
+        "same_answer": true
+      },
+      {
+        "problem": 11,
+        "same_answer": true
+      },
+      {
+        "problem": 15,
+        "same_answer": true
+      },
+      {
+        "problem": 29,
+        "same_answer": true
+      },
+      {
+        "problem": 32,
+        "same_answer": true
+      },
+      {
+        "problem": 35,
+        "same_answer": true
+      },
+      {
+        "problem": 37,
+        "same_answer": true
+      }
+    ]
+  },
+  "gpu": "Tesla T4"
+}

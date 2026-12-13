@@ -1,0 +1,70 @@
+# Default reproducible settings for Part 1, step 1 (setup and baseline).
+
+seed: 1234
+
+models:
+  parent: Qwen/Qwen2.5-1.5B-Instruct
+  diffusion: Efficient-Large-Model/Fast_dLLM_v2_1.5B
+
+device: cuda          # a T4 in the assignment
+dtype: float16        # a T4 has no bf16
+
+data:
+  gsm8k_n_problems: 300                 # fixed sample of the GSM8K test split
+  gsm8k_file: data/gsm8k_sample.jsonl
+  humaneval_file: data/humaneval.jsonl  # all 164 problems
+
+generation:
+  max_new_tokens: 512   # every answer of both models is cut at 512 tokens
+  parent_batch_size: 16
+
+# Reference rule of Fast-dLLM v2, used only for the sanity check in step 1.
+diffusion:
+  threshold: 0.9
+  block_size: 32
+  small_block_size: 8
+
+results_dir: results
+
+# ---------- steps 2-5 ----------
+
+sampler:
+  block_size: 32
+  small_block_size: 8
+  batch_size: 16       # the accuracy sweep runs in batches of 8 to 16
+  random_seed: 1234    # the random rule uses one generator per problem: seed + problem index
+
+# step 3: tests of the batched sampler
+checks:
+  n_reference_problems: 20   # tau=0.9 against model.generate, and low_confidence k=1 against tau=1
+  n_batch_problems: 8        # one batch of 8 against the 8 problems one by one
+  near_tie: 0.02
+
+# step 4: every setting runs on the 300 GSM8K problems; the second list also on HumanEval
+sweep:
+  gsm8k:
+    - {rule: threshold, threshold: 1.0}
+    - {rule: threshold, threshold: 0.9}
+    - {rule: threshold, threshold: 0.8}
+    - {rule: threshold, threshold: 0.7}
+    - {rule: threshold, threshold: 0.5}
+    - {rule: low_confidence, k: 2}
+    - {rule: low_confidence, k: 4}
+    - {rule: margin, k: 2}
+    - {rule: margin, k: 4}
+    - {rule: random, k: 1}
+    - {rule: random, k: 2}
+    - {rule: random, k: 4}
+  humaneval:
+    - {rule: threshold, threshold: 1.0}
+    - {rule: threshold, threshold: 0.9}
+
+# step 5: timing on the first 48 of the 300 GSM8K problems, no block cache
+speed:
+  n_problems: 48
+  batch_1_settings:          # plus the parent and the most accurate fixed-k setting of the sweep
+    - {rule: threshold, threshold: 1.0}
+    - {rule: threshold, threshold: 0.9}
+    - {rule: threshold, threshold: 0.7}
+  larger_batch_sizes: [4, 16]
+  larger_batch_setting: {rule: threshold, threshold: 0.9}   # plus the parent

@@ -1,0 +1,23 @@
+{
+  "accuracy": 0.59,
+  "ci95_half_width": 0.055656177854155,
+  "n": 300,
+  "mean_answer_tokens": 300.66333333333336,
+  "share_cut": 0.04,
+  "share_empty": 0.0,
+  "share_cut_or_empty": 0.04,
+  "mean_tokens_per_pass": 1.5746382120938018,
+  "setting": {
+    "rule": "threshold",
+    "threshold": 0.7
+  },
+  "name": "threshold_0.7",
+  "dataset": "gsm8k",
+  "batch_size": 16,
+  "forward_calls": 4836,
+  "run_seconds": 585.7635700702667,
+  "gpu": "Tesla T4",
+  "model": "Efficient-Large-Model/Fast_dLLM_v2_1.5B",
+  "n_parameters": 1543714304,
+  "predictions_written_before_run": false
+}

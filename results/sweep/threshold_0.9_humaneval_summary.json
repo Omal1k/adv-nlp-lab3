@@ -1,0 +1,22 @@
+{
+  "pass@1": 0.36585365853658536,
+  "n": 164,
+  "mean_answer_tokens": 230.15853658536585,
+  "share_cut": 0.04878048780487805,
+  "share_empty": 0.0,
+  "share_cut_or_empty": 0.04878048780487805,
+  "mean_tokens_per_pass": 1.0502210435539139,
+  "setting": {
+    "rule": "threshold",
+    "threshold": 0.9
+  },
+  "name": "threshold_0.9",
+  "dataset": "humaneval",
+  "batch_size": 16,
+  "forward_calls": 4321,
+  "run_seconds": 543.4216597080231,
+  "gpu": "Tesla T4",
+  "model": "Efficient-Large-Model/Fast_dLLM_v2_1.5B",
+  "n_parameters": 1543714304,
+  "predictions_written_before_run": false
+}

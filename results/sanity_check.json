@@ -1,0 +1,239 @@
+{
+  "config": {
+    "seed": 1234,
+    "models": {
+      "parent": "Qwen/Qwen2.5-1.5B-Instruct",
+      "diffusion": "Efficient-Large-Model/Fast_dLLM_v2_1.5B"
+    },
+    "device": "cuda",
+    "dtype": "float16",
+    "data": {
+      "gsm8k_n_problems": 300,
+      "gsm8k_file": "data/gsm8k_sample.jsonl",
+      "humaneval_file": "data/humaneval.jsonl"
+    },
+    "generation": {
+      "max_new_tokens": 512,
+      "parent_batch_size": 16
+    },
+    "diffusion": {
+      "threshold": 0.9,
+      "block_size": 32,
+      "small_block_size": 8
+    },
+    "results_dir": "results",
+    "sampler": {
+      "block_size": 32,
+      "small_block_size": 8,
+      "batch_size": 16,
+      "random_seed": 1234
+    },
+    "checks": {
+      "n_reference_problems": 20,
+      "n_batch_problems": 8,
+      "near_tie": 0.02
+    },
+    "sweep": {
+      "gsm8k": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.8
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.7
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.5
+        },
+        {
+          "rule": "low_confidence",
+          "k": 2
+        },
+        {
+          "rule": "low_confidence",
+          "k": 4
+        },
+        {
+          "rule": "margin",
+          "k": 2
+        },
+        {
+          "rule": "margin",
+          "k": 4
+        },
+        {
+          "rule": "random",
+          "k": 1
+        },
+        {
+          "rule": "random",
+          "k": 2
+        },
+        {
+          "rule": "random",
+          "k": 4
+        }
+      ],
+      "humaneval": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        }
+      ]
+    },
+    "speed": {
+      "n_problems": 48,
+      "batch_1_settings": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.7
+        }
+      ],
+      "larger_batch_sizes": [
+        4,
+        16
+      ],
+      "larger_batch_setting": {
+        "rule": "threshold",
+        "threshold": 0.9
+      }
+    }
+  },
+  "prompts": [
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nJames decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?\nPlease reason step by step, and put your final answer within \\boxed{}.<|im_end|>\n<|im_start|>assistant\n",
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nKylar went to the store to buy glasses for his new apartment. One glass costs $5, but every second glass costs only 60% of the price. Kylar wants to buy 16 glasses. How much does he need to pay for them?\nPlease reason step by step, and put your final answer within \\boxed{}.<|im_end|>\n<|im_start|>assistant\n",
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nToula went to the bakery and bought various types of pastries. She bought 3 dozen donuts which cost $68 per dozen, 2 dozen mini cupcakes which cost $80 per dozen, and 6 dozen mini cheesecakes for $55 per dozen. How much was the total cost?\nPlease reason step by step, and put your final answer within \\boxed{}.<|im_end|>\n<|im_start|>assistant\n",
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nComplete the following Python function. Write the whole function in one ```python code block.\n\n```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n```<|im_end|>\n<|im_start|>assistant\n",
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nComplete the following Python function. Write the whole function in one ```python code block.\n\n```python\nfrom typing import List\n\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n```<|im_end|>\n<|im_start|>assistant\n"
+  ],
+  "answers": [
+    {
+      "kind": "gsm8k",
+      "model": "parent",
+      "response": "To determine the total number of meters James runs in a week, we need to follow these steps:\n\n1. Calculate the total number of sprints James runs in a week.\n2. Determine the total distance he runs in one sprint.\n3. Multiply the number of sprints by the distance of one sprint to find the total distance for the week.\n\nStep 1: Calculate the total number of sprints.\nJames runs 3 sprints 3 times a week. Therefore, the total number of sprints per week is:\n\\[ 3 \\text{ sprints/week} \\times 3 \\text{ times/week} = 9 \\text{ sprints/week} \\]\n\nStep 2: Determine the total distance he runs in one sprint.\nEach sprint is 60 meters long. Therefore, the distance for one sprint is:\n\\[ 60 \\text{ meters/sprint} \\]\n\nStep 3: Multiply the number of sprints by the distance of one sprint to find the total distance for the week.\nThe total distance James runs in a week is:\n\\[ 9 \\text{ sprints/week} \\times 60 \\text{ meters/sprint} = 540 \\text{ meters/week} \\]\n\nThus, the total number of meters James runs in a week is \\(\\boxed{540}\\).",
+      "n_tokens": 280,
+      "finished": true,
+      "passes": 281,
+      "warnings": [],
+      "gold": "540",
+      "predicted": "540",
+      "correct": true
+    },
+    {
+      "kind": "gsm8k",
+      "model": "diffusion",
+      "response": "To determine the total number of meters James runs in a week, we need to break down the problem into smaller, manageable steps.\n\n1. Calculate the number of meters James runs in one day.\n   James runs 3 sprints each day, and each sprint is 60 meters long. Therefore, the number of meters he runs in one day is:\n   \\[\n   3 \\text{ sprints/day} \\times 60 \\text{ meters/sprint} = 180 \\text{ meters/day}\n   \\]\n\n2. Calculate the number of meters James runs in one week.\n   James runs 3 times a week. Therefore, the number of meters he runs in one week is:\n   \\[\n   180 \\text{ meters/day} \\times 3 \\text{ days/week} = 540 \\text{ meters/week}\n   \\]\n\nSo, the total number of meters James runs in a week is \\(\\boxed{540}\\).",
+      "n_tokens": 208,
+      "finished": true,
+      "warnings": [],
+      "gold": "540",
+      "predicted": "540",
+      "correct": true
+    },
+    {
+      "kind": "gsm8k",
+      "model": "parent",
+      "response": "To determine the total cost for Kylar to buy 16 glasses, we need to break down the problem step by step.\n\n1. **Identify the cost of the first glass:**\n   The first glass costs $5.\n\n2. **Determine the cost of the second glass:**\n   The second glass costs 60% of the price of the first glass. Therefore, the cost of the second glass is:\n   \\[\n   5 \\times 0.60 = 3\n   \\]\n\n3. **Identify the pattern for subsequent glasses:**\n   Every second glass costs 60% of the price of the previous glass. This means the third glass costs 60% of the second glass, the fourth glass costs 60% of the third glass, and so on.\n\n4. **Calculate the cost of the third glass:**\n   \\[\n   3 \\times 0.60 = 1.8\n   \\]\n\n5. **Calculate the cost of the fourth glass:**\n   \\[\n   1.8 \\times 0.60 = 1.08\n   \\]\n\n6. **Continue this pattern for the remaining glasses:**\n   We can see that the cost of each subsequent glass is 60% of the previous glass. This forms a geometric series where the first term \\(a = 5\\) and the common ratio \\(r = 0.60\\).\n\n7. **Sum the series:**\n   The total cost for 16 glasses is the sum of the first 16 terms of this geometric series. The sum \\(S_n\\) of the first \\(n\\) terms of a geometric series is given by:\n   \\[\n   S_n = a \\frac{1 - r^n}{1 - r}\n   \\]\n   Here, \\(a = 5\\), \\(r = 0.60\\), and \\(n = 16\\).\n\n8. **Calculate the sum:**\n   \\[\n   S_{16} = 5 \\frac{1 - 0.60^{16}}{1 - 0.60}\n   \\]\n   First, calculate \\(0.60^{16}\\):\n   \\[\n   0.60^{16} \\approx 0.000537\n   \\]\n   Then, substitute this value into the sum formula:\n   \\[\n   S_{",
+      "n_tokens": 512,
+      "finished": false,
+      "passes": 512,
+      "warnings": [
+        "cut at the token limit",
+        "no \\boxed{}"
+      ],
+      "gold": "64",
+      "predicted": "0.000537",
+      "correct": false
+    },
+    {
+      "kind": "gsm8k",
+      "model": "diffusion",
+      "response": "To determine the total cost for Kylar to buy 16 glasses, we need to break down the cost into two parts: the cost of the first 8 glasses and the cost of the remaining 8 glasses.\n\n1. **Calculate the cost of the first 8 glasses:**\n   Each of the first 8 glasses costs $5.\n   \\[\n   8 \\times 5 = 40\n   \\]\n   So, the cost for the first 8 glasses is $40.\n\n2. **Calculate the cost of the remaining 8 glasses:**\n   Each of the remaining 8 glasses costs 60% of the price of a glass. Since each glass costs $5, 60% of $5 is:\n   \\[\n   0.60 \\times 5 = 3\n   \\]\n   So, the cost for each of the remaining 8 glasses is $3.\n   \\[\n   8 \\times 3 = 24\n   \\]\n   So, the cost for the remaining 8 glasses is $24.\n\n3. **Calculate the total cost for all 16 glasses:**\n   Add the cost of the first 8 glasses and the cost of the remaining 8 glasses.\n   \\[\n   40 + 24 = 64\n   \\]\n   So, the total cost for Kylar to buy 16 glasses is $64.\n\nTherefore, the amount Kylar to pay for the glasses is \\(\\boxed{64}\\).",
+      "n_tokens": 322,
+      "finished": true,
+      "warnings": [],
+      "gold": "64",
+      "predicted": "64",
+      "correct": true
+    },
+    {
+      "kind": "gsm8k",
+      "model": "parent",
+      "response": "To determine the total cost of the pastries Toula bought, we need to calculate the cost of each type of pastry separately and then sum these costs.\n\n1. **Cost of Donuts:**\n   - Toula bought 3 dozen donuts.\n   - The cost per dozen donuts is $68.\n   - Therefore, the total cost for the donuts is:\n     \\[\n     3 \\text{ dozen} \\times 68 \\text{ dollars/dozen} = 204 \\text{ dollars}\n     \\]\n\n2. **Cost of Mini Cupcakes:**\n   - Toula bought 2 dozen mini cupcakes.\n   - The cost per dozen mini cupcakes is $80.\n   - Therefore, the total cost for the mini cupcakes is:\n     \\[\n     2 \\text{ dozen} \\times 80 \\text{ dollars/dozen} = 160 \\text{ dollars}\n     \\]\n\n3. **Cost of Mini Cheesecakes:**\n   - Toula bought 6 dozen mini cheesecakes.\n   - The cost per dozen mini cheesecakes is $55.\n   - Therefore, the total cost for the mini cheesecakes is:\n     \\[\n     6 \\text{ dozen} \\times 55 \\text{ dollars/dozen} = 330 \\text{ dollars}\n     \\]\n\n4. **Total Cost:**\n   - To find the total cost, we sum the costs of the donuts, mini cupcakes, and mini cheesecakes:\n     \\[\n     204 \\text{ dollars} + 160 \\text{ dollars} + 330 \\text{ dollars} = 694 \\text{ dollars}\n     \\]\n\nThus, the total cost of the pastries Toula bought is \\(\\boxed{694}\\).",
+      "n_tokens": 388,
+      "finished": true,
+      "passes": 389,
+      "warnings": [],
+      "gold": "694",
+      "predicted": "694",
+      "correct": true
+    },
+    {
+      "kind": "gsm8k",
+      "model": "diffusion",
+      "response": "To determine the total cost of the pastries Toula bought, we need to calculate the cost of each type of pastry separately and then sum these costs.\n\nFirst, let's calculate the cost of the donuts:\n- Toula bought 3 dozen donuts.\n- The cost of one dozen donuts is $68.\n\\[\n3 \\text{ dozen} \\times 68 \\text{ dollars/dozen} = 204 \\text{ dollars}\n\\]\n\nNext, let's calculate the cost of the mini cupcakes:\n- Toula bought 2 dozen mini cupcakes.\n- The cost of one dozen mini cupcakes is $80.\n\\[\n2 \\text{ dozen} \\times 80 \\text{ dollars/dozen} = 160 \\text{ dollars}\n\\]\n\nThen, let's calculate the cost of the mini cheesecakes:\n- Toula bought 6 dozen mini cheesecakes.\n- The cost of one dozen mini cheesecakes is $55.\n\\[\n6 \\text{ dozen} \\times 55 \\text{ dollars/dozen} = 330 \\text{ dollars}\n\\]\n\nFinally, we sum the costs of all the pastries:\n\\[\n204 \\text{ dollars} + 160 \\text{ dollars} + 330 \\text{ dollars} = 694 \\text{ dollars}\n\\]\n\nThus, the total cost of the pastries Toula bought is \\(\\boxed{694}\\).",
+      "n_tokens": 314,
+      "finished": true,
+      "warnings": [],
+      "gold": "694",
+      "predicted": "694",
+      "correct": true
+    },
+    {
+      "kind": "humaneval",
+      "model": "parent",
+      "response": "```python\nfrom typing import List\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    numbers.sort()\n    for i in range(1, len(numbers)):\n        if abs(numbers[i] - numbers[i-1]) < threshold:\n            return True\n    return False\n```",
+      "n_tokens": 160,
+      "finished": true,
+      "passes": 161,
+      "warnings": []
+    },
+    {
+      "kind": "humaneval",
+      "model": "diffusion",
+      "response": "```python\nfrom typing import List\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in the given list of numbers, are any two numbers closer to each other than the given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    for i in range(len(numbers)):\n        for j in range(i + 1, len(numbers)):\n            if abs(numbers[i] - numbers[j]) < threshold:\n                return True\n    return False\n```\n\nThis function iterates through each pair of numbers in the given list and checks if their absolute difference is less than the given threshold. If it finds a pair of numbers that satisfy this condition, it returns True. If it doesn't find any pair of numbers that satisfy this condition, it returns False.",
+      "n_tokens": 225,
+      "finished": true,
+      "warnings": []
+    },
+    {
+      "kind": "humaneval",
+      "model": "parent",
+      "response": "```python\nfrom typing import List\n\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    stack = []\n    result = []\n    for char in paren_string:\n        if char == '(':\n            stack.append(char)\n        elif char == ')' and stack:\n            stack.pop()\n            result.append(''.join(stack))\n            stack.append(char)\n    return result\n```",
+      "n_tokens": 168,
+      "finished": true,
+      "passes": 169,
+      "warnings": []
+    },
+    {
+      "kind": "humaneval",
+      "model": "diffusion",
+      "response": "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    stack = []\n    result = []\n    for char in paren_string:\n        if char == '(':\n            stack.append(char)\n        elif char == ')':\n            if stack:\n                stack.pop()\n            else:\n                result.append(char)\n    return result\n```\n\nThis function uses a stack to keep track of the open parentheses as it encounters them. When it encounters a closing parenthesis, it checks if the stack is not empty. If it is, it pops the last open parenthesis from the stack. If the stack is empty, it appends the closing parenthesis to the result list. This way, it ensures that the open parentheses are properly closed and that the open parentheses are not nested within each other. The function ignores any spaces in the input string.",
+      "n_tokens": 174,
+      "finished": true,
+      "warnings": []
+    }
+  ]
+}

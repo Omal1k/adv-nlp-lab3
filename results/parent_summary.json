@@ -1,0 +1,152 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n_parameters": 1543714304,
+  "gsm8k": {
+    "accuracy": 0.72,
+    "ci95_half_width": 0.05080900707551762,
+    "n": 300,
+    "mean_answer_tokens": 309.43333333333334,
+    "share_cut": 0.04666666666666667,
+    "share_empty": 0.0,
+    "share_cut_or_empty": 0.04666666666666667,
+    "mean_tokens_per_pass": 0.9966020776262123,
+    "run_seconds": 378.2611355781555
+  },
+  "humaneval": {
+    "pass@1": 0.6097560975609756,
+    "n": 164,
+    "mean_answer_tokens": 185.6158536585366,
+    "share_cut": 0.012195121951219513,
+    "share_empty": 0.0,
+    "share_cut_or_empty": 0.012195121951219513,
+    "mean_tokens_per_pass": 0.9928581643377031,
+    "run_seconds": 187.4621934890747
+  },
+  "decoding": "greedy, key-value cache, batched with left padding",
+  "batch_size": 16,
+  "gpu": "Tesla T4",
+  "torch_version": "2.11.0+cu130",
+  "transformers_version": "4.53.1",
+  "config": {
+    "seed": 1234,
+    "models": {
+      "parent": "Qwen/Qwen2.5-1.5B-Instruct",
+      "diffusion": "Efficient-Large-Model/Fast_dLLM_v2_1.5B"
+    },
+    "device": "cuda",
+    "dtype": "float16",
+    "data": {
+      "gsm8k_n_problems": 300,
+      "gsm8k_file": "data/gsm8k_sample.jsonl",
+      "humaneval_file": "data/humaneval.jsonl"
+    },
+    "generation": {
+      "max_new_tokens": 512,
+      "parent_batch_size": 16
+    },
+    "diffusion": {
+      "threshold": 0.9,
+      "block_size": 32,
+      "small_block_size": 8
+    },
+    "results_dir": "results",
+    "sampler": {
+      "block_size": 32,
+      "small_block_size": 8,
+      "batch_size": 16,
+      "random_seed": 1234
+    },
+    "checks": {
+      "n_reference_problems": 20,
+      "n_batch_problems": 8,
+      "near_tie": 0.02
+    },
+    "sweep": {
+      "gsm8k": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.8
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.7
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.5
+        },
+        {
+          "rule": "low_confidence",
+          "k": 2
+        },
+        {
+          "rule": "low_confidence",
+          "k": 4
+        },
+        {
+          "rule": "margin",
+          "k": 2
+        },
+        {
+          "rule": "margin",
+          "k": 4
+        },
+        {
+          "rule": "random",
+          "k": 1
+        },
+        {
+          "rule": "random",
+          "k": 2
+        },
+        {
+          "rule": "random",
+          "k": 4
+        }
+      ],
+      "humaneval": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        }
+      ]
+    },
+    "speed": {
+      "n_problems": 48,
+      "batch_1_settings": [
+        {
+          "rule": "threshold",
+          "threshold": 1.0
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.9
+        },
+        {
+          "rule": "threshold",
+          "threshold": 0.7
+        }
+      ],
+      "larger_batch_sizes": [
+        4,
+        16
+      ],
+      "larger_batch_setting": {
+        "rule": "threshold",
+        "threshold": 0.9
+      }
+    }
+  }
+}

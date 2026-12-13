@@ -1,0 +1,23 @@
+{
+  "accuracy": 0.48,
+  "ci95_half_width": 0.05653504399927535,
+  "n": 300,
+  "mean_answer_tokens": 305.27,
+  "share_cut": 0.06666666666666667,
+  "share_empty": 0.0,
+  "share_cut_or_empty": 0.06666666666666667,
+  "mean_tokens_per_pass": 1.77070225171321,
+  "setting": {
+    "rule": "random",
+    "k": 2
+  },
+  "name": "random_k2",
+  "dataset": "gsm8k",
+  "batch_size": 16,
+  "forward_calls": 5260,
+  "run_seconds": 652.0557763576508,
+  "gpu": "Tesla T4",
+  "model": "Efficient-Large-Model/Fast_dLLM_v2_1.5B",
+  "n_parameters": 1543714304,
+  "predictions_written_before_run": false
+}

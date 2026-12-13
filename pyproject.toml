@@ -1,0 +1,26 @@
+[project]
+name = "ai500-assignment3"
+version = "0.1.0"
+description = "AI500 Assignment 3: diffusion decoding against its autoregressive parent, and decision models"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.5",            # Fast-dLLM v2 imports torch.nn.attention.flex_attention
+    "transformers==4.53.1",  # the version Fast-dLLM v2 was saved with; its remote code uses this API
+    "einops",                # imported by the Fast-dLLM v2 remote code
+    "datasets",
+    "matplotlib",
+    "numpy",
+    "pyyaml",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+# The HumanEval harness is not on PyPI, executes model code and its setup.py
+# fails with recent setuptools, so it is cloned at a fixed commit into
+# external/human-eval inside the sandbox only and found through PYTHONPATH (see README).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
