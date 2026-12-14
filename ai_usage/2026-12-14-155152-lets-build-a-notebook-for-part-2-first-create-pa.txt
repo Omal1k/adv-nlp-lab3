@@ -1,0 +1,1510 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Sonnet 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/swe/university/kse/adv_nlp/third
+
+
+❯ lets build a notebook for part 2 (first create part 2 dir, and we will work   
+  there)                                                                        
+                                                                                
+  first, lets read the data, i have 2 datasets:                                 
+                                                                                
+  1. BANKING77                                                                  
+       a. each time is a Choice with 8 options (seeded, random order)           
+       b. first we split we remove a set of 17 labels from the train, samples   
+  with those labels should only appear in test. Here are those 17 labels        
+     automatic top up, balance not updated after                                
+     bank transfer, beneficiary not allowed, card payment not recognised,       
+  declined cash withdrawal,                                                     
+     exchange rate, failed transfer, get disposable virtual card, passcode      
+  forgotten, pending top up,                                                    
+     pending transfer, receiving money, reverted card payment, top up reverted, 
+  topping up by card,                                                           
+     transfer fee charged, transfer into account.                               
+     c. in "cleaned up" train, we split 90 / 10, those 10% will be val for      
+  further                                                                       
+       d. in test we split into 2 categories: seen (samples from those 60       
+  labels) and unseen (samples from those 17) labels. here we must not mix those 
+  up, meaning that when we create a "choice" with 8 options, if the GT is       
+  seen, all the other options must be sampled from seen lablels, and vice versa 
+  for unseen                                                                    
+       e. each label should be cleaned up: replace underscore _ with space +    
+  remove trailing question mark ?                                               
+                                                                                
+  2. Typed Decisions                                                            
+       a. choice or noul questions, it should follow the format                 
+  name:description, e.g true:"The underlying behaviour is malicious or          
+  unauthorised." (for noul the true becomes yes, false becomes no, but still    
+  with description if its present, like yes:approve the pr, or simply yes when  
+  no description)                                                               
+       b. keep the dataset original split (train/test), but for train do the 90 
+  / 10 split for train / val                                                    
+                                                                                
+  each of these parts should be stored to disk, and then mixed into a single    
+  dataset (only the train) split, so they should share the same data interface  
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Web Search(""Typed Decisions" dataset huggingface choice noul yes no
+            description")
+  ⎿  Did 1 search in 5s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Inspecting the Typed Decisions schema (it needs a config name; trying all).
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Some questions lack criteria; checking what they look like.
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Error: No such tool available: bash. Tool names are case-sensitive: call 
+     Bash instead.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Part 2 now has a data module, a notebook, and the saved datasets. Running the
+  notebook end to end passed all its assertions.
+
+  Typed Decisions is LocalLLaMA/typed-decisions, config all, since I wasn't sure
+  which dataset you meant. BANKING77 is PolyAI/banking77. The code is in
+  part2/data.py, and part2/part2.ipynb calls it and runs the checks. I also ran
+  uv run, which created a .venv/ in the repo (it's already gitignored).
+
+  Shared interface. Every sample, from either dataset and in the mix, has the
+  same fields:
+  - id, source, split
+  - context and question
+  - options, a list of {name, description}
+  - answer (an index into options) and meta
+
+  render_option turns an option into name:description, or just name when it has
+  no description.
+
+  BANKING77
+  - All 17 unseen labels matched real label names once cleaned (underscores to
+    spaces, trailing ? removed).
+  - Train is the 60 seen labels split 90/10 into train and val. The split is
+    stratified by label.
+  - Test is split into seen (2400 samples) and unseen (680). Each question has 8
+    shuffled options, and the distractors come only from the same pool as the
+    correct label, so seen and unseen never mix. The seeding is per sample.
+
+  Typed Decisions
+  - It's flattened to one sample per question, keeping only choice and noul. The
+    3200 score questions are dropped.
+  - noul becomes yes/no with their descriptions. 800 noul questions have no
+    criteria, so they get plain yes/no.
+  - The original test split is kept. The 90/10 train/val split is by state row,
+    so questions about the same state can't land in both train and val.
+  - The gold probabilities are kept in meta.
+
+  Mixed
+  mixed/train.jsonl holds the BANKING77 and Typed Decisions train parts,
+  shuffled with a fixed seed.
+
+  ┌───────────────────────┬─────────┐
+  │         Part          │ Samples │
+  ├───────────────────────┼─────────┤
+  │ BANKING77 train       │ 6901    │
+  ├───────────────────────┼─────────┤
+  │ BANKING77 val         │ 769     │
+  ├───────────────────────┼─────────┤
+  │ BANKING77 test_seen   │ 2400    │
+  ├───────────────────────┼─────────┤
+  │ BANKING77 test_unseen │ 680     │
+  ├───────────────────────┼─────────┤
+  │ Typed Decisions train │ 3240    │
+  ├───────────────────────┼─────────┤
+  │ Typed Decisions val   │ 360     │
+  ├───────────────────────┼─────────┤
+  │ Typed Decisions test  │ 1200    │
+  ├───────────────────────┼─────────┤
+  │ Mixed train           │ 10141   │
+  └───────────────────────┴─────────┘
+
+  The files are under part2/data/ and aren't committed yet. The Typed Decisions
+  options keep their original order, because you only asked for shuffling on
+  BANKING77. The correct answer is therefore skewed toward positions 0 and 1,
+  and I can add a seeded shuffle there if you want it.
+
+✻ Cogitated for 2m 53s · done 3:51 AM
+
+※ recap: We're building Part 2: a data notebook that loads BANKING77 and Typed Decisions, saves their splits to disk, and mixes the train parts into one dataset. That's done and verified. Next, tell me whether to shuffle Typed Decisions option order, then commit. (turn off recaps in /config)
+
+❯ i dont like your code, first lets do the data dir, then lets create 2 files:  
+  banking77 and typed decision, then, for each of the steps that i described    
+  above - i want you to name the function accordingly, like: download_data,     
+  clean_up_labels, split_labels_to_seen_unseen, and so on                       
+                                                                                
+  and then there should be a single mixed train data file which i would use for 
+  training later on. ideally, each of those should be a class, with a similar   
+  interface                                                                     
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I rewrote Part 2 as three dataset classes with the same interface, and the
+  notebook runs end to end with every check passing. I deleted the old
+  part2/data.py. The sample counts match the first version.
+
+  The code is in part2/data/:
+  - banking77.py: Banking77
+  - typed_decisions.py: TypedDecisions
+  - mixed.py: MixedTrain
+  - base.py: the shared Dataset base class, the sample format and the 90/10
+    split helper
+  - build.py: python -m part2.data.build builds everything
+
+  The saved files are in part2/data/files/. The notebook is part2/part2.ipynb,
+  which calls the same methods step by step.
+
+  Shared interface. Each class has prepare() (builds .splits), save(),
+  load(split) and build() (prepare plus save). The sample format is unchanged.
+
+  Banking77.prepare() runs these steps in order:
+  - download_data
+  - clean_up_labels
+  - split_labels_to_seen_unseen
+  - remove_unseen_from_train
+  - split_train_val
+  - split_test_to_seen_unseen
+  - build_choices
+
+  TypedDecisions.prepare() runs these steps in order:
+  - download_data
+  - split_train_val
+  - keep_choice_and_noul
+  - format_options
+
+  MixedTrain takes the other datasets and concatenates their saved train splits.
+  It shuffles them with a fixed seed. Load the result with
+  MixedTrain().load("train"), which gives the 10141 samples.
+
+  Typed Decisions options still keep their original order, so the correct answer
+  is skewed toward the first positions. I can add a seeded shuffle there if you
+  want one.
+
+✻ Cogitated for 57s · done 4:00 AM
+
+※ recap: Goal: build Part 2's data pipeline, with BANKING77 and Typed Decisions as matching classes plus one mixed train file. That's done and verified. Next, decide whether to add a seeded option shuffle for Typed Decisions, then commit part2/. (turn off recaps in /config)
+
+❯ that is awesome, i like that way more. now i want you to do a similar layout  
+  for training. first of all lets create a "training" dir, within it there      
+  should be a base class for all the further "readout" options, the first       
+  option would be to simply list the options as A,B,C, and the ask the model    
+  which option is right, however we will not generate any model text, we just   
+  look at logits of letter tokens and then do softmax over that. For noul       
+  questions instead of looking at letters logits, look at yes / no tokens       
+  logits                                                                        
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ My earlier scratch inspect.py shadows the stdlib module; removing the scratch
+  inspect scripts.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ part2/training/ now has a Readout base class and a LetterReadout. I ran it on
+  SmolLM2-360M-Instruct with a few samples. That checked the following:
+  - Batch and single-sample probabilities agree to about 2e-6, so the left
+    padding is handled correctly.
+  - Noul questions read the yes and no token logits. Choice questions read A
+    through H.
+  - Gradients flow through the logits.
+
+  I haven't added pytest tests for it yet. The smoke script was a one-off and
+  isn't saved in the repo.
+
+  base.py: Readout
+  - It never generates text. It runs one forward pass and takes the next-token
+    logits at the last position.
+  - Those logits are restricted to one candidate token per option, then
+    softmaxed. A subclass only defines build_prompt(sample) and
+    answer_labels(sample).
+  - The candidate token for each option is the first token of its answer label.
+  - option_logits keeps the autograd graph. probabilities, predict and loss are
+    built on it. The loss is cross-entropy over the option softmax, so it can be
+    used for training later.
+  - Samples with different numbers of options can share a batch. The missing
+    slots are filled with -inf, so the softmax ignores them.
+  - A noul sample is detected by its options being exactly ["yes", "no"], not by
+    any dataset-specific field.
+
+  letters.py: LetterReadout
+  - Choice questions list the options as A. name:description and ask for the
+    letter of the correct option.
+  - Noul questions list yes:desc and no:desc and ask for yes or no.
+  - The prompt goes through the tokenizer's chat template when it has one, so
+    the answer is the first token after the assistant turn.
+
+  I haven't chosen a model, so the readout takes any HF causal LM and its
+  tokenizer. The repo's config has Qwen2.5-1.5B-Instruct as the parent model, if
+  you want to use that.
+
+  The next piece would be the trainer in training/, with the model, optimizer
+  and loop.
+
+✻ Cooked for 1m 9s · done 4:32 AM
+
+※ recap: We're building Part 2: data classes for BANKING77 and Typed Decisions plus a mixed train set are done, and I've just added the training readout (letter and yes/no logits). Next I'd write the trainer: model, optimizer and loop. (turn off recaps in /config)
+
+❯ now lets implement another option, the idea is the following: put a marker    
+  before each option (<box_start/box_end>). the query only sees itself and does 
+  not see the options, however each of the options sees the query and the       
+  options before / after (basically bidirectional). the score would be z_k =    
+  w^T * h_k                                                                     
+                                                                                
+  for lora: initialize weights randomly, not at zero. we would add it to the    
+  attention projections (q/k/v/o_proj) and mlp projections (gate_proj, up_proj, 
+  down_proj). please put this lora setup at a separate file, because it will    
+  be reused for this and further options. rank=16, alpha 32                     
+                                                                                
+  loss for training would be a regular cross entropy                            
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Likely still downloading the model; I'll wait for the background task to
+  finish.
+
+⏺ Monitor(Wait for marker readout smoke test)
+  ⎿  Monitor started · task b2g0huixe · timeout 10m
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Monitor(Wait for smoke test output)
+  ⎿  Monitor started · task b9i7kswhz · timeout 10m
+
+⏺ Background command "echo waiting" completed (exit code 0)
+
+⏺ That notification was only my placeholder echo finishing. I'm still waiting on
+  the smoke test.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Background command "cd
+  /Users/<user>/swe/university/kse/adv_nlp/third/part2/training && cat >
+  base.py <<'EOF' """Base class of all readouts: how a model's answer to a
+  sample becomes one score per option. A readout turns a batch of samples into
+  option logits, shape [batch, max options] (-inf where a sample has fewer
+  options). Everything else follows from that: softmax gives the probabilities,
+  argmax the prediction, and the loss is a regular cross entropy against the
+  correct option. A re ... [11886 characters truncated] ... on w",
+  r.w.weight.grad.abs().sum().item(), "grad on lora",
+  sum(p.grad.abs().sum().item() for n, p in model.named_parameters() if p.grad
+  is not None)) EOF PYTHONPATH=. uv run python
+  /private/tmp/claude-501/s/624896618528/scratchpad/smoke2.py 2>&1 | grep -v -i
+  warn | tail -30" completed (exit code 0)
+
+⏺ The marker readout checks pass. I refactored the base class, so I'm re-running
+  the letter readout too.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The marker readout and the shared LoRA setup are in. I ran both readouts on a
+  few samples, and the letter readout gives the same numbers as before the
+  refactor. I haven't added pytest tests.
+
+  marker.py: MarkerReadout
+  - The sequence is query <box_start> option 1 <box_end> <box_start> option 2 
+    <box_end> ….
+  - The query attends causally to itself only, so it never sees the options.
+    Every option token sees the whole query and all options, before and after
+    it.
+  - The score is z_k = w^T h_k, where h_k is the hidden state at option k's
+    <box_end> token and w is a learned vector (no bias, initialised N(0,
+    0.02²)).
+  - It needs a bare transformer from AutoModel, not AutoModelForCausalLM. That
+    skips the vocabulary-sized head. It also needs a tokenizer that has
+    <|box_start|> and <|box_end|>, which Qwen2.5 does. The code asserts they
+    exist.
+  - I used <box_end> for h_k because that token has read the full option.
+    <box_start> would also work now that attention among options is
+    bidirectional, so say if you'd rather use it.
+
+  lora.py: add_lora(model)
+  - It adds LoRA to the q, k, v, o, gate, up and down projections, with rank 16
+    and alpha 32. Only the adapters train.
+  - Both A and B start random: A uses peft's default (kaiming uniform) and B is
+    N(0, 0.02²). At that scale each projection gets about 10% relative noise at
+    the start, so the model is slightly perturbed. init_std is a parameter if
+    you want to change it.
+  - I added peft to pyproject.toml.
+
+  Base class. Readout is now a torch module that defines option_logits, with
+  softmax, predict and a plain cross-entropy loss built on it. The
+  letter-specific prompt and token code moved into LetterReadout.
+  readout.parameters() holds w for the marker readout and is empty for the
+  letter one, so you can hand it to the optimizer alongside the LoRA parameters.
+
+  Checks on Qwen2.5-0.5B-Instruct
+  - Query independence: query hidden states don't change when the options are
+    reordered (difference 0.0).
+  - Bidirectional options: option 0's score changes when only the later options
+    are reordered, so options do see what comes after them.
+  - Batching: batched and single-sample scores agree to about 1e-4, so the
+    padding is handled correctly.
+  - Gradients: the loss reaches both w and the LoRA weights.
+
+  Options use natural contiguous positions, so option k sits after options 1 to
+  k−1 positionally. Options are already shuffled, so this shouldn't bias
+  anything, but giving every option the same starting position is easy to add.
+
+✻ Brewed for 3m 53s · done 4:59 AM
+
+※ recap: Goal: build Part 2 of the notebook, with data classes plus training readouts. The marker readout and shared LoRA setup are now done and smoke-tested. Next, I'd write the trainer (optimizer, loop, evaluation) that uses a readout, unless you want pytest tests for the readouts first.
+
+⏺ Monitor event: "Wait for marker readout smoke test"
+  [Monitor expired after 10m with no events delivered. Re-arm it if you still 
+  need the watch — and widen the filter if silence was unexpected.]
+
+⏺ That's only the first monitor timing out; the smoke test had already finished
+  and its results are in my last message. Nothing is left running that I need,
+  so there's nothing further to do on it.
+
+  The marker readout and add_lora are ready to use. For the next step I can
+  build the trainer in part2/training/ (model, optimizer, loop over the mixed
+  train file, val evaluation). Tell me if you want something else first.
+
+✻ Crunched for 2s · done 5:09 AM
+
+⏺ Monitor "Wait for smoke test output" stream ended
+
+⏺ That's the second monitor reporting the same smoke-test output I already
+  summarised, so there are no new results. All the checks passed:
+  - Query hidden states are independent of the options.
+  - Option scores depend on the later options.
+  - Batched and single scores match.
+  - Gradients reach both w and the LoRA weights.
+
+  I'm waiting on your next instruction. The natural next piece is the trainer,
+  but I won't start it until you say so.
+
+✻ Brewed for 1s · done 5:09 AM
+
+※ recap: Goal: build Part 2 of the assignment, training decision models on BANKING77 and Typed Decisions. The data classes, letter readout, marker readout and shared LoRA setup are done and verified. Next action is a trainer, once you confirm.
+
+❯ yes, lets do the trainer: cross entropy, with golden labels as target. use    
+  regular pytorch, write a wandb logging module where we weill log              
+  train/val/test metrics. as for metrics, i want to see accuracy and also flip  
+  rate. for flip rate i want you to change order. first lets plan how all these 
+  changes would look like                                                       
+
+⏺ Here's the plan. I haven't written any code yet.
+
+  Layout
+
+  part2/training/
+    base.py, letters.py, marker.py, lora.py   (exist)
+    metrics.py     accuracy and flip rate
+    logging.py     wandb logger
+    trainer.py     the training loop
+    run.py         entry point: python -m part2.training.run --readout marker 
+  --model Qwen/...
+
+  1. Flip rate (metrics.py)
+
+  - Definition: the fraction of samples where the predicted option, compared by
+    name, changes when the option order changes. Position indices are
+    meaningless after a reorder, so I'd compare names.
+  - Reordering: a helper reorder(sample, permutation) returns a copy with
+    options permuted and answer remapped. Everything else is untouched.
+  - Which permutations: the original order, then K seeded random shuffles
+    (default K=2, fixed per sample id so every eval is comparable). A sample
+    flips if any shuffled prediction differs from the original-order prediction.
+    I'd also report the mean pairwise disagreement as a softer number.
+  - Accuracy: the standard one on the original order. I'd also report accuracy
+    averaged over the shuffles. For a position-sensitive readout, the gap
+    between the two is informative.
+  - Breakdowns: every metric is split by the groups in the data, banking77,
+    typed_decisions and test_seen/test_unseen. That is how the seen/unseen split
+    pays off.
+  - Chance level: noul is 2-way and banking77 is 8-way, so I'd log the chance
+    level alongside accuracy and flip rate.
+
+  2. Trainer (trainer.py, plain PyTorch)
+
+  - Setup: Trainer(model, readout, ...) takes in the model, with LoRA already
+    added by add_lora, and the readout.
+  - Optimizer: AdamW over [p for p in model.parameters() if p.requires_grad] + 
+    list(readout.parameters()). The LoRA weights and the marker head w can get
+    separate learning rates (default 1e-4 and 1e-3). There's a linear warmup
+    then cosine decay and gradient clipping at 1.0.
+  - Loop: it iterates over the shuffled mixed train file in batches, calls
+    readout.loss(model, batch) (plain cross entropy against the golden option
+    index), then backward, clip and step. The log interval is configurable.
+  - Mixed precision: bf16 autocast on CUDA, fp32 on CPU. The T4 has no bf16, so
+    there I'd use fp16 autocast with a grad scaler. I need to know the target
+    hardware.
+  - Eval: evaluate(split_samples) runs under no_grad and returns the metrics
+    above. It runs on the val splits every N steps and at the end. After
+    training it runs on the tests: banking77/test_seen, banking77/test_unseen
+    and typed_decisions/test.
+  - Checkpoints: it keeps the best checkpoint by val accuracy and saves only the
+    LoRA adapter and w. That is a few tens of MB, not the full model.
+
+  3. wandb logging (logging.py)
+
+  - WandbLogger: a thin class with log_train(step, loss, lr), log_eval(split, 
+    step, metrics) and finish(). Metric keys are namespaced train/…,
+    val/<dataset>/…, test/<dataset>/….
+  - Config and offline mode: the run config (readout, model, LoRA, lr, seed, K)
+    is logged once. It supports mode="offline" and "disabled", so tests and CPU
+    smoke runs don't need an account.
+  - Dependency: wandb goes into pyproject.toml.
+
+  4. Tests
+
+  - Pytest for reorder (the answer remaps correctly), for the flip-rate and
+    accuracy computation on a fake readout with known predictions, and for the
+    trainer taking one step on a tiny stub model.
+
+  Decisions I need from you
+
+  1. Flip rate: are random shuffles with K=2 fine, or do you want a fixed set
+     such as "reverse" and "rotate by one"? Random is closer to what the data
+     does at train time.
+  2. Evaluation size: BANKING77 val and test are 769 and 3080 samples, and each
+     flip-rate eval is roughly 3 forward passes per sample. Should the periodic
+     val evals use a fixed subset, say 500 samples per dataset, with the full
+     sets only at the end? I'd recommend yes.
+  3. Hardware and model: what are you running on (Kaggle/Colab T4, local CPU or
+     MPS), and which model is the target, Qwen2.5-1.5B-Instruct from the config
+     or something else? The marker readout needs the Qwen box tokens, and the
+     precision setup depends on the hardware.
+  4. Training augmentation: should training also shuffle the option order each
+     epoch? Banking77 is already shuffled once, but Typed Decisions options keep
+     their original order. Shuffling at train time would likely lower flip
+     rate, but it changes what you're measuring. I'd default to off and make it
+     a flag.
+
+✻ Brewed for 14s · done 1:21 PM
+
+❯ do you think for choice we can also measure MRR?                              
+
+⏺ Yes, and it's cheap. MRR (mean reciprocal rank) is the mean of 1/rank, where
+  rank is the position of the correct option when the options are sorted by
+  logit. It needs only the option logits we already compute, so it adds no
+  forward passes.
+
+  - Why it's useful: accuracy is all-or-nothing. MRR shows whether the correct
+    option is a close second or at the bottom. That matters most for BANKING77,
+    which has 8 options and many near-duplicate intents.
+  - Choice only: for noul questions (2 options), MRR is 0.5 · (1 + accuracy), so
+    it carries no new information. I'd report it only for choice questions and
+    skip it for yes/no.
+  - Chance level: it depends on the number of options. Random MRR is H_N / N,
+    which is about 0.34 for 8 options, 0.52 for 4 and 0.46 for 5. A single
+    pooled MRR across datasets would be misleading, so I'd log it per dataset
+    and per group. The chance level goes next to it, as for the other metrics.
+  - Ties: rank is 1 plus the number of options with a strictly higher logit.
+    This avoids a lucky tie-break.
+  - Under reordering: I'd compute MRR on the original order and also averaged
+    over the K shuffles. The same gap between the two that I described for
+    accuracy applies. Flip rate stays based on the top-1 prediction.
+
+  I'll add it to the plan's metrics.py as a fourth metric. The decisions I asked
+  about before (flip-rate permutations, eval subset size, hardware and model,
+  train-time shuffling) are still open.
+
+✻ Sautéed for 7s · done 1:22 PM
+
+❯ how do you see the reordering logic for flip rate? i need those "reorderings" 
+  to be persistent, maybe ideally we would need a separate file on disk with    
+  reorder variants?                                                             
+
+⏺ I'd store the reorderings as ordinary samples in their own files, built by the
+  data layer and fixed once.
+
+  Layout
+
+  part2/data/files/banking77/
+    val.jsonl                  test_seen.jsonl              test_unseen.jsonl
+    val_reordered.jsonl        test_seen_reordered.jsonl    
+  test_unseen_reordered.jsonl
+  part2/data/files/typed_decisions/
+    val.jsonl, test.jsonl  +  val_reordered.jsonl, test_reordered.jsonl
+
+  Reordered files exist only for val and test. Train gets none.
+
+  What a record looks like
+
+  It is a normal sample with the same interface. The options are permuted,
+  answer is remapped, and meta records where it came from:
+
+  id:      banking77-test_seen-17~r1
+  options: [... permuted ...]
+  answer:  <new index of the correct option>
+  meta:    {..., "reorder_of": "banking77-test_seen-17", "variant": 1, 
+  "permutation": [3,0,2,...]}
+
+  Here new_options[i] = options[permutation[i]], and permutation is stored so
+  the change is auditable.
+
+  How it's built
+
+  A new step on each dataset class, build_reorderings, runs after the splits are
+  built, and save() writes the result. Dataset.load("val_reordered") then works
+  with no new code.
+  - Seeding: it's seeded per sample via make_rng(seed, id, "reorder"), so
+    regenerating gives identical files.
+  - Variants per sample: K variants, default 2.
+  - Constraints on a variant: it must not be the identity, must not repeat
+    another variant, and must move the correct answer to a position different
+    from the original and from the other variants, where the option count
+    allows. Otherwise a variant could leave the correct answer in place, and
+    position-sensitivity would be tested weakly.
+  - Noul questions: with 2 options there is exactly one non-identity
+    permutation, the swap. So noul gets one variant, not K.
+  - Variant 1: this could be the full reversal, and the rest random. Reversal is
+    a fixed, easy-to-describe worst case for position bias. I'd include it.
+
+  How flip rate uses it
+
+  Evaluation predicts on val and on val_reordered, groups by meta.reorder_of,
+  and compares the predicted option names. A sample flips if any variant's
+  prediction differs from the original one. Accuracy and MRR are then computed
+  on both files, which gives the "original vs reordered" gap. The trainer
+  contains no reordering logic at all, only the loading of an extra file.
+
+  Why this over a file of bare permutations
+
+  - A file of bare permutations is smaller, but then every consumer has to apply
+    it correctly. A wrong answer remap would be a silent bug.
+  - Materialized samples are self-contained, so you can open the file and read
+    what a model was shown.
+  - They cost little. Val and test are about 5.8k original samples, so the
+    reordered files add roughly K times that, a few MB.
+  - The same files are used for every model and every readout, so flip rates are
+    comparable across runs.
+
+  Two things to confirm
+
+  1. Materialized samples or bare permutations? I recommend materialized.
+  2. K=2 plus reversal as variant 1, or fully random variants? I recommend
+     reversal plus one random variant for choice questions, and the single swap
+     for noul.
+
+  Train-time shuffling, if you want it later, should be a separate trainer flag
+  with its own random stream. It must never read or touch these files.
+
+✻ Worked for 18s · done 1:23 PM
+
+❯ ok, lets build the data logic for flip rate, we will store on disk            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Files are written. Next I'm validating them on disk.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The reordered files are built and saved to disk. They validated cleanly and
+  the 5 new pytest tests pass. I didn't update part2.ipynb. I did rebuild the
+  data files, and the original splits kept the same sizes as before.
+
+  Where the logic is
+  - part2/data/base.py: the helpers reorder_sample and make_permutations live
+    here. Dataset.build_reorderings() is a new step that Banking77 and
+    TypedDecisions call at the end of prepare().
+  - save(): it writes the reordered files next to the originals.
+  - Loading: Banking77().load("val_reordered") works with no new code.
+  - Tests: tests/test_reorder.py.
+
+  Files
+
+  ┌─────────────────┬───────────────────┬───────────────────────┬─────────┐
+  │     Dataset     │  Original split   │    Reordered file     │ Samples │
+  ├─────────────────┼───────────────────┼───────────────────────┼─────────┤
+  │ BANKING77       │ val (769)         │ val_reordered         │ 1538    │
+  ├─────────────────┼───────────────────┼───────────────────────┼─────────┤
+  │ BANKING77       │ test_seen (2400)  │ test_seen_reordered   │ 4800    │
+  ├─────────────────┼───────────────────┼───────────────────────┼─────────┤
+  │ BANKING77       │ test_unseen (680) │ test_unseen_reordered │ 1360    │
+  ├─────────────────┼───────────────────┼───────────────────────┼─────────┤
+  │ Typed Decisions │ val (360)         │ val_reordered         │ 540     │
+  ├─────────────────┼───────────────────┼───────────────────────┼─────────┤
+  │ Typed Decisions │ test (1200)       │ test_reordered        │ 1800    │
+  └─────────────────┴───────────────────┴───────────────────────┴─────────┘
+
+  What the validation checked, for every reordered sample
+  - The context and question are unchanged.
+  - The option set is unchanged.
+  - answer points at the same option name as in the original.
+  - The correct option is at a different position than in the original.
+  - Every original sample has a reordered copy.
+
+  Variants per sample
+  - BANKING77: 2 variants for every sample. Variant 1 is always the full
+    reversal.
+  - Typed Decisions: the 2-option noul questions get 1 variant (the swap), and
+    the choice questions get 2.
+  - Odd option counts: a few 5-option choice questions put the correct option in
+    the middle, where reversal wouldn't move it. In those cases variant 1 is a
+    random permutation. That is why 335 of 360 val samples and 1128 of 1200 test
+    samples have reversal as variant 1.
+
+  Each reordered record keeps meta.reorder_of, meta.variant and
+  meta.permutation, so flip rate can group by reorder_of and compare predicted
+  option names.
+
+  pyproject.toml and uv.lock now show the peft addition from earlier.
+
+  The next piece is metrics.py with accuracy, MRR and flip rate on top of these
+  files. Say if you want the trainer and the wandb logging first.
+
+✻ Worked for 46s · done 1:24 PM
+
+❯ awesome, now lets implement metrics (MRR, flip rate, accuracy) the way i      
+  described above                                                               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The flip test expectation is mine: a's variant 2 predicts the wrong option, so
+  reordered accuracy is 0.75. Checking the other two failures.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All three failures are in the tests, not the metrics. Two compared float32
+  results against exact values, and one expected the wrong reordered accuracy.
+  Fixing the tests.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ My inline comment broke the line continuation; moving it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Unit tests pass. Now an end-to-end check against saved data and a real model.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ part2/training/metrics.py is in and works. I added 10 tests (71 pass across
+  the repo) and ran it on 40 saved val samples per dataset with
+  SmolLM2-360M-Instruct through the letter readout.
+
+  What it computes
+  - Accuracy: the highest logit is the correct option.
+  - MRR: the mean of 1/rank of the correct option, for choice questions only,
+    plus chance_mrr (about 0.34 for 8 options, 0.52 for 4).
+  - Flip rate: a sample flips if the predicted option name differs from the
+    original-order prediction under at least one reordering.
+  - Disagreement (extra): the share of pairs of orders, original plus every
+    variant, that predict different options. This is the softer version I
+    mentioned earlier.
+  - *_reordered: accuracy and MRR on the reordered files, so you can see the
+    original vs reordered gap.
+  - Chance baselines: chance_accuracy, chance_mrr and chance_flip_rate.
+  - Groups: results are split into all, choice and yes_no.
+  - API: evaluate(readout, model, samples, reordered, batch_size) runs a readout
+    and returns the grouped metrics. It switches the model to eval mode and
+    restores it afterwards. flatten(results, "val/") makes flat keys for wandb.
+    The metric functions work on plain logits, so they can be tested without a
+    model.
+
+  What the smoke run showed
+  - No bugs: nothing looked wrong. The untrained 360M model sits near chance, as
+    expected.
+  - Near-chance numbers:
+    - BANKING77 accuracy was 0.175 against 0.125 chance.
+    - Flip rate was 1.0 against 0.98 chance.
+    - Typed Decisions choice accuracy was 0.11 against 0.25 chance.
+  - Reordering: it clearly changes the answers: Typed Decisions choice accuracy
+    goes from 0.11 to 0.35 on the reordered copies. That is the position
+    sensitivity flip rate is meant to expose.
+  - Small sample: 40 samples is small, so these numbers are only a sanity check.
+
+  Two things to know
+  - Exact ties in logits are broken by argmax (the first option) for accuracy,
+    while MRR uses strictly higher logits for rank. With float logits this
+    should essentially never differ.
+  - On BANKING77 the all and choice groups are identical, since every sample is
+    a choice. They only differ on Typed Decisions.
+
+  Next is the trainer and the wandb logger. I still need your answers on
+  hardware and model, the evaluation subset size, and whether to shuffle option
+  order at train time.
+
+✻ Churned for 1m 47s · done 1:29 PM
+❯ ok, back to the trainer. a single epoch, lora as described to you before. we  
+  will be using T4, so for backbone weights stick to fp16 (since there is no    
+  bf16) and for lora do fp32                                                    
+                                                                                
+  heads and and the softmax in fp32, during training fp16 (autocast) + grad     
+  scaler                                                                        
+                                                                                
+  also, since we are using 4.x version of transformers dont forget to           
+  enable_input_require_grads                                                    
+
+⏺ Before writing code, here's the setup I'm going with:
+
+  - Dtypes: the backbone is fp16, and LoRA, the marker head w, and the softmax
+    and loss are fp32.
+  - Precision: autocast fp16 with a GradScaler on CUDA only. I'll disable
+    autocast around the head and the loss so they stay fp32.
+  - Memory: gradient_checkpointing_enable plus enable_input_require_grads(),
+    called before add_lora. The letter readout also computes the LM head only at
+    the last position, using logits_to_keep=1, which saves a lot of memory on a
+    T4.
+
+  I'm adding wandb as a dependency and writing the trainer, the logger and the
+  model loader.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Tests next: dtype setup (fp16 base, fp32 LoRA/head), gradient flow with
+  checkpointing, and a tiny end-to-end epoch on CPU.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That's an index slip in my test (the name ends …q_proj.lora_A.default.weight),
+  not in the code. Fixing it.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Update(tests/test_trainer.py)
+  ⎿  Added 1 line, removed 1 line
+      38 
+      39  def test_lora_targets_and_random_init():
+      40      model, _ = tiny("marker")
+      41 -    names = {n.split(".")[-3] for n, _ in model.named_parameter
+         -s() if "lora_A" in n}                                          
+      41 +    names = {n.split(".")[-4] for n, _ in model.named_parameter
+         +s() if "lora_A" in n}                                          
+      42      assert names == {"q_proj", "k_proj", "v_proj", "o_proj", "g
+          ate_proj", "up_proj", "down_proj"}
+      43      assert all(p.abs().sum() > 0 for n, p in model.named_parame
+          ters() if "lora_B" in n)  # not zero at the start
+      44      assert {p.shape[0] for n, p in model.named_parameters() if
+          "lora_A" in n} == {16}
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All tests pass. A full run.py on CPU would evaluate thousands of test samples,
+  so I'm only checking that it starts and that the wandb logger works in
+  disabled mode.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The trainer, the wandb logger and a model loader are written and tested on CPU
+  only. Nothing has run on CUDA, so the fp16 autocast and GradScaler path is
+  untested.
+
+  What I did check:
+  - Tests: tests/test_trainer.py runs both readouts on a tiny random Qwen2 on
+    CPU. The full suite passes.
+  - fp16 setup: on a CPU fp16 backbone, the LoRA weights, the marker head and
+    the loss are fp32, and the gradients reach LoRA and the head through
+    gradient checkpointing.
+  - One epoch: the test checks that the LoRA and head weights change, the base
+    stays frozen, and the logging steps and adapter save are correct.
+  - run.py: it starts and parses its arguments, but I haven't run a full
+    training. wandb works in disabled mode.
+
+  Files in part2/training/
+  - model.py: load_model(readout, name) loads the backbone in fp16 and calls
+    gradient_checkpointing_enable and enable_input_require_grads() before
+    add_lora. It returns the model, the readout and the tokenizer. letters uses
+    AutoModelForCausalLM, marker uses AutoModel.
+  - trainer.py: Trainer and TrainConfig, plain PyTorch.
+  - wandb_logger.py: WandbLogger with keys train/…, val/<dataset>/… and
+    test/<dataset>/….
+  - run.py: python -m part2.training.run --readout letters|marker --model ….
+
+  Precision
+  - Backbone: fp16. LoRA weights and the marker head w are fp32.
+  - Autocast: fp16 autocast plus GradScaler on CUDA only. I disabled autocast
+    around the head and the loss so they stay fp32. The trainer asserts that
+    every trainable weight is fp32, since the scaler refuses fp16 gradients.
+  - Memory: the letter readout now computes the LM head only at the last
+    position (logits_to_keep=1), which cuts a large amount of memory on a T4.
+
+  Training loop
+  - Setup: one epoch over the mixed train file, with cross entropy against the
+    golden option. AdamW has separate rates for LoRA (1e-4) and the head (1e-3).
+    The schedule is linear warmup then cosine to 0, with gradient clipping at
+    1.0.
+  - Batches: micro-batch 4 with 4 accumulation steps, so an effective batch
+    of 16. These are guesses for a T4, so tune them.
+  - Eval: val is evaluated at step 0 and every 100 optimizer steps on a fixed
+    random 500 samples per dataset, including the reordered copies for flip
+    rate. At the end it runs full val and then test: banking77_seen,
+    banking77_unseen and typed_decisions.
+  - Checkpoint: I save only the final LoRA adapter and readout. I dropped
+    best-checkpoint selection from the earlier plan: with a single epoch and
+    noisy subset evals it didn't seem worth it.
+
+  Before the T4 run
+  - Qwen2.5-1.5B-Instruct is my default for --model, from the repo config. Say
+    if you want a different model.
+  - A short real run with --max-train-samples 64 --wandb-mode disabled on the T4
+    would show whether the fp16 + scaler + checkpointing path works. The
+    GradScaler step is the part I couldn't exercise here.
+  - The marker readout needs a Qwen tokenizer for the <|box_start|> and
+    <|box_end|> tokens.
+  - part2/ and the new test files are still uncommitted.
+
+✻ Crunched for 2m 15s · done 1:35 PM
+
+❯ the model is this one Qwen3-0.6B                                              
+
+⏺ Qwen3-0.6B needs two checks: whether its tokenizer has the box tokens, and its
+  chat template. Qwen3's template defaults to thinking mode, so the model would
+  want to start with <think>, not the answer letter. Checking both on the real
+  model.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both concerns checked out: the box tokens exist, but the default template
+  would leave the answer position after the assistant line, where Qwen3 wants
+  <think>. I'm switching to enable_thinking=False and setting Qwen3-0.6B as the
+  default model. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Qwen3-0.6B is still downloading, so I'm waiting for the run to finish.
+
+⏺ Monitor(Wait for Qwen3-0.6B smoke test)
+  ⎿  Monitor started · task bezale8gm · timeout 10m
+
+⏺ Monitor(Wait for smoke test to end)
+  ⎿  Monitor started · task b9mx3t2l9 · timeout 10m
+
+⏺ I've started two monitors for the same run. Waiting for it to end.
+
+✻ Baked for 2m 30s · done 1:39 PM
+
+⏺ Background command "python3 - <<'EOF' p="part2/training/letters.py";
+  s=open(p).read() s=s.replace(''' """The user message as a chat turn when the
+  tokenizer has a template, so the answer starts right after it.""" if
+  self.tokenizer.chat_template: return self.tokenizer.apply_chat_template(
+  [{"role": "user", "content": user_message}], tokenize=False,
+  add_generation_prompt=True)''',''' """The user message as a chat turn when the
+  tokenizer has a templa ... [2665 characters truncated] ... ][1:][::-1]
+  print("option 0 changes with later options", (r.option_logits(model,
+  [S[0]])[0, 0] - r.option_logits(model, [s3])[0, 0]).abs().item()) EOF
+  PYTHONPATH=. uv run python
+  /private/tmp/claude-501/s/624896618528/scratchpad/qwen3b.py 2>&1 | grep -v -i
+  warn | tail -20" completed (exit code 0)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Qwen3-0.6B works with both readouts, and it's now the default --model in
+  run.py. These checks ran on CPU with a few samples:
+
+  - Tokens: the tokenizer has <|box_start|> (151648) and <|box_end|> (151649).
+    yes, no, A and B each encode to a single token.
+  - Letters readout: I had to fix the chat template. Qwen3's template defaults
+    to thinking mode, so the answer position would have been where the model
+    wants to emit <think>. I now pass enable_thinking=False, and the prompt ends
+    with an empty <think></think> block, so the next token is the answer. Other
+    templates ignore the flag. In fp16 on CPU the loss was finite and the
+    probabilities summed to 1.
+  - Marker readout: the same checks as before pass on this model. Batched and
+    single scores match to 2e-5. Query states don't depend on the options
+    (difference 0.0). Option 0's score changes when only the later options are
+    reordered.
+  - Dtypes and gradients: the LoRA weights come out fp32 on the fp16 backbone,
+    10.1M trainable parameters in total, and every one gets a gradient.
+
+  The letters loss on the first 5 samples was 5.16, well above the chance level
+  of ln 8 ≈ 2.08. It might just be the untrained model being confidently wrong,
+  but it might also be the random LoRA B init (std 0.02) perturbing the model
+  noticeably. Check step 0 of the val curve in wandb. If it looks bad, lowering
+  init_std in lora.py is the first thing to try.
+
+  Nothing has run on the T4 yet. I'd start with python -m part2.training.run 
+  --readout letters --max-train-samples 64 --wandb-mode disabled.
+
+✻ Sautéed for 8s · done 1:45 PM
+
+⏺ Monitor event: "Wait for Qwen3-0.6B smoke test"
+  [Monitor expired after 10m with no events delivered. Re-arm it if you still 
+  need the watch — and widen the filter if silence was unexpected.]
+
+⏺ That's one of my two monitors timing out. The Qwen3-0.6B smoke test had
+  already finished, and its results are in my last message. Nothing is left
+  running.
+
+  Next I'm waiting on you: you could try the short T4 run above and send me what
+  it prints, or tell me what to build next.
+
+✻ Sautéed for 1s · done 1:49 PM
+
+⏺ Monitor event: "Wait for smoke test to end"
+  [Monitor expired after 10m with no events delivered. Re-arm it if you still 
+  need the watch — and widen the filter if silence was unexpected.]
+
+⏺ That's my second monitor timing out. Both have expired, and the Qwen3-0.6B
+  results were already reported. Nothing is running and nothing is pending on my
+  side.
+
+  I'm waiting on you for the next step.
+
+✻ Churned for 1s · done 1:49 PM
+
+❯ ok, please rename filename and class name for readouts like r0_letters        
+  (R0LettersReadout), and R1 for last option                                    
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The renames are done and all 76 tests pass.
+
+  ┌───────────────────────────┬─────────────────────────────────┐
+  │          Before           │              After              │
+  ├───────────────────────────┼─────────────────────────────────┤
+  │ letters.py, LetterReadout │ r0_letters.py, R0LettersReadout │
+  ├───────────────────────────┼─────────────────────────────────┤
+  │ marker.py, MarkerReadout  │ r1_marker.py, R1MarkerReadout   │
+  └───────────────────────────┴─────────────────────────────────┘
+
+  I updated the imports in __init__.py and model.py, and the usages in
+  tests/test_trainer.py.
+
+  I also renamed the readout names you pass on the command line to match:
+  --readout r0_letters and --readout r1_marker. These strings are also what
+  load_model checks, so READOUTS in model.py now reads ("r0_letters", 
+  "r1_marker"). If you'd rather keep the short letters and marker for the CLI,
+  that is a two-line revert.
+
+✻ Sautéed for 19s · done 1:53 PM
+※ recap: Building Part 2 of the decisions project: data, readouts, metrics and a trainer for Qwen3-0.6B. The renames to r0_letters and r1_marker are done and tests pass; next, run a short T4 smoke run (64 train samples, wandb disabled) to check the fp16 path.
+
+❯ awesome, give me command to run it                                            
+
+⏺ Run these from the repo root on the T4 machine.
+
+  # 1. one-time setup
+  uv sync
+  wandb login                      # or add --wandb-mode offline / disabled 
+  below
+
+  # 2. build the data (writes part2/data/files/)
+  uv run python -m part2.data.build
+
+  # 3. short smoke run to check the fp16 + grad scaler path (a few minutes)
+  uv run python -m part2.training.run --readout r0_letters --model
+  Qwen/Qwen3-0.6B \
+      --max-train-samples 64 --eval-subset 32 --wandb-mode disabled
+
+  # 4. full runs, one epoch each
+  uv run python -m part2.training.run --readout r0_letters --model
+  Qwen/Qwen3-0.6B
+  uv run python -m part2.training.run --readout r1_marker  --model
+  Qwen/Qwen3-0.6B
+
+  - Output: each run saves the LoRA adapter and the readout head to
+    results/part2/<readout>-Qwen3-0.6B/, then prints the final val and test
+    metrics.
+  - Memory: if the T4 runs out of memory, add --micro-batch-size 2 
+    --grad-accum-steps 8. The effective batch stays at 16.
+  - Eval cost: the final val and test evaluation is the slow part. BANKING77
+    test plus the reordered copies is several thousand forward passes per
+    readout. For a faster check, use --eval-every 0 --no-eval-at-start-style
+    settings. I only added --eval-every and --eval-subset, so --eval-every 0
+    skips the mid-training evals.
+  - Data and git: part2/ isn't committed yet, so push it, or copy it to the T4
+    machine, before running.
+  - Kaggle/Colab: use pip install of the pyproject.toml dependencies instead of
+    uv sync, and enable Internet so the model and datasets download.
+
+✻ Worked for 6s · done 2:09 PM
+
+❯ ok, zip the repo, and send it as archive here ssh root@<server> -p      
+  <port> -i ~/.ssh/id_ed25519, then unpack it as a dir within /workspace         
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ No secrets or wandb dirs in the repo. I'm zipping it without .venv and the
+  caches, so it unpacks as a third/ directory.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ /workspace is empty and unzip exists on the server. Uploading and unpacking.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The repo is unpacked at /workspace/third/ on the server. I zipped it to 5.8 MB
+  and uploaded it with scp.
+
+  - Left out of the zip: .venv, __pycache__ and .pytest_cache.
+  - Left in: .git and the built data in part2/data/files/, so you can skip the
+    data build step.
+  - Upload and cleanup: I removed the zip from the server after unpacking.
+    There's a copy at
+    /private/tmp/claude-501/s/624896618528/scratchpad/third.zip on your machine.
+  - Server state: it has unzip and a system python3. I didn't install uv or the
+    dependencies there.
+
+  On the server, cd /workspace/third, then run uv sync or pip install from
+  pyproject.toml, then wandb login, then the commands from before.
+
+✻ Brewed for 37s · done 2:12 PM
+
+※ recap: Goal: Part 2 of the assignment, training Qwen3-0.6B with LoRA on mixed BANKING77 and Typed Decisions. The repo is now uploaded to /workspace/third on the server. Next, install dependencies there and run the short smoke training command.
+
+❯ ValueError: Fast download using 'hf_transfer' is enabled                      
+  (HF_HUB_ENABLE_HF_TRANSFER=1) but 'hf_transfer' package is not available in   
+  your environment. Try pip install hf_transfer.                                
+
+⏺ The server's environment has HF_HUB_ENABLE_HF_TRANSFER=1 set, but the
+  hf_transfer package isn't installed in the project's environment. Either of
+  these fixes it. The first is the one I'd use.
+
+  # option 1: just turn the fast-download flag off for this shell (no install 
+  needed)
+  export HF_HUB_ENABLE_HF_TRANSFER=0
+
+  # option 2: install the package so fast downloads work
+  cd /workspace/third && uv pip install hf_transfer
+
+  If you're running without uv, use pip install hf_transfer in whichever
+  environment you run python -m part2.training.run from. Then rerun the command.
+
+  The download for Qwen3-0.6B is only about 1.2 GB, so option 1 costs little.
+
+✻ Worked for 4s · done 2:17 PM
+
+❯ do we save weights to wandb currently?                                        
+
+⏺ No. The weights are only saved locally, by Trainer.save(), to
+  results/part2/<run-name>/:
+  - lora/: the LoRA adapter (about 40 MB, since it's fp32).
+  - readout.pt: the readout state. This is the marker head w (1,024 numbers) for
+    r1_marker, and empty for r0_letters.
+
+  WandbLogger only logs metrics. It has no artifact upload. This is also the
+  only checkpoint: the adapter is saved once, after the final val and test
+  evaluation, and nothing is saved during training.
+
+  I can add a log_model(path, name) method to WandbLogger. It would upload that
+  folder as a wandb artifact of type model, so the weights are tied to the run
+  and its metrics. The trainer would call it after saving. The adapter is about
+  40 MB, so storage is no problem. Want me to add it?
+
+✻ Cogitated for 3s · done 2:21 PM
+
+❯ yes, thats a must, store in wandb for each run, and rezip / reupload /        
+  reunzip the logic on ssh machine                                              
+
+⏺ I'm adding log_model to the logger and calling it from the trainer after the
+  weights are saved. Then I'll re-zip and push.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Tests pass and log_model works in disabled and offline modes; online is
+  untested because I have no wandb login. I'm re-zipping and updating the server
+  next, unpacking over the existing directory so your .venv and run outputs
+  survive. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Quoting slip in my scp variable; retrying with the options written out.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Every run now uploads its weights to wandb, and the updated repo is on the
+  server at /workspace/third/.
+
+  What changed
+  - WandbLogger.log_model(path, metadata): it uploads the run's output folder as
+    a wandb artifact of type model, named <run-name>-weights. The folder holds
+    the LoRA adapter and readout.pt. The artifact metadata includes the training
+    config.
+  - Trainer.save(): it saves the weights locally as before, then calls
+    logger.log_model automatically. No extra flag is needed, and every run does
+    it.
+  - Timing: the upload happens after the final val and test evaluation, once, at
+    the end of training. A run that crashes mid-training uploads nothing.
+
+  What I checked
+  - Tests: all 76 pass. The trainer test now asserts that the weights go to the
+    logger exactly once.
+  - Artifact logging: it works in disabled and offline modes.
+  - Online mode: I haven't tested it. You'll see whether it works on the server
+    after wandb login.
+
+  Server
+  - Overwrite and cleanup: I unpacked over /workspace/third/ with overwrite and
+    removed the zip. A .venv already existed there, and it was left alone.
+  - Updated files: I confirmed the new log_model code is in wandb_logger.py and
+    trainer.py.
+
+✻ Brewed for 42s · done 2:23 PM
+
+※ recap: Goal: train Qwen3-0.6B with LoRA on mixed BANKING77 and Typed Decisions, comparing the letters and marker readouts. The trainer now uploads weights to wandb and the updated repo is on the server; next, run the short smoke command there after `wandb login`.
+
+❯ ok, now lets implement option R2, the idea: causal mask. hiddens should be at 
+  the end of the markers                                                        
+                                                                                
+  we should append <|fim_suffix|> in the very end, that would be the h_q, the   
+  vector representing that would be W_q*h_q + b_q                               
+                                                                                
+  for each of the options we will still have h_k which we get by looking at the 
+  end of marker token                                                           
+                                                                                
+  final score is a dot product between h_q and h_k, divided by 16 (sqrt256)     
+                                                                                
+  after that we put everything back in cross entropy and repeat the similar     
+  training as we do for R1                                                      
+
+⏺ Before writing R2, two design points:
+
+  1. Dimensions: W_q h_q + b_q has to land in 256 dimensions for the /16 = /√256
+     scaling to make sense, and a dot product also needs h_k in 256 dimensions.
+     So I'm assuming a second projection for the options, W_k h_k + b_k, also
+     to 256. Tell me if you meant something else.
+  2. Initial scale: Qwen's final hidden states are large, so the init scale of
+     those projections decides whether the initial logits are sane. I'll measure
+     that on the real Qwen3-0.6B instead of guessing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ <|fim_suffix|> is in the vocabulary (id 151661). Writing R2 now. I'm also
+  moving the "token must exist" check into a shared helper that R1 uses too.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Hidden-state norms on Qwen3-0.6B support the design, and the initial logit
+  spread is too sharp at init std 0.02, so I'm setting the default to 0.01.
+  Causality also checks out; I'm adding R2 to the tests next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ R2 is implemented as R2CausalReadout in part2/training/r2_causal.py, with CLI
+  name r2_causal. All 79 tests pass, including R2 in the fp16/fp32 dtype test
+  and the one-epoch test. I also ran it on the real Qwen3-0.6B (CPU) to check
+  the shapes and scales.
+
+  How it works
+  - Sequence: query <box_start> opt 1 <box_end> … <box_start> opt K <box_end> 
+    <|fim_suffix|>. It uses the model's normal causal mask, with no custom
+    attention mask and right padding.
+  - Query vector: h_q is the hidden state at the final <|fim_suffix|> token, and
+    q = W_q h_q + b_q.
+  - Option vectors: h_k is the hidden state at each option's <|box_end|> token.
+    It only sees the query and the options before it.
+  - Score: z_k = q · k_k / 16, then cross entropy against the golden option.
+    Training is the same as R1 (the trainer, LoRA, precision and logging are
+    unchanged). The marker, weights and softmax stay fp32 under autocast.
+
+  What I assumed
+  - Option projection: a dot product needs h_k in 256 dimensions too, so I added
+    W_k h_k + b_k, also to 256. You only mentioned W_q, so if you meant h_k
+    unprojected, this is the line to change.
+  - Init scale: weights are N(0, 0.01²) and biases are zero. Qwen3-0.6B's final
+    hidden states have norm about 100 to 136, so std 0.02 gave initial logits
+    with std 3.6, which is too sharp. 0.01 should give about 1. I only measured
+    0.02 and below, so 0.01 is extrapolated.
+
+  What I checked on Qwen3-0.6B
+  - Causality: option 0's h_k is exactly unchanged (difference 0.0) when only
+    the later options change. h_q does change.
+  - Batching: batched and single-sample scores agree to about 7e-5.
+
+  I haven't re-synced the server. Say if you want me to zip and upload again.
+
+✻ Churned for 1m 32s · done 2:54 PM
+
+❯ ok, zip and send to the same machine and extract in the same place            
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ I zipped the repo again and unpacked it over /workspace/third/ on the server.
+  r2_causal.py is there, and model.py references R2CausalReadout.
+
+  - Overwrite: it's the same overwrite as last time, so the .venv, the wandb/
+    directory, and any run outputs already on the server are untouched.
+  - Cleanup: the zip is removed from the server, and the local copy is still in
+    the scratchpad.
+
+  To run it on the server:
+
+  cd /workspace/third
+  uv run python -m part2.training.run --readout r2_causal --model
+  Qwen/Qwen3-0.6B
+
+✻ Sautéed for 13s · done 3:00 PM
+
+※ recap: Goal: Part 2 of the NLP assignment, training Qwen3-0.6B readouts (R0 letters, R1 marker, R2 causal) on BANKING77 and Typed Decisions. R2 is now synced to the server. Next, run the R2 command there and check its wandb metrics.
+
+❯ lets implement final r3 option, basically we will turn each option into a     
+  yes/no question, the trick here would be to prevent model actually rereading  
+  the state those K times                                                       
+                                                                                
+  each question is judged on its own, the model does not see any other          
+  questions                                                                     
+                                                                                
+  for answer we will just do sigmoid(score_yes - score_no) and then turn those  
+  activations results into a probability pi_k = p_k / sum_j of p_j (basically   
+  softmax without the exp part)                                                 
+                                                                                
+  we will pack everything into a single sequence (query, question_1,            
+  question_2), and we will add a mask so that each question only sees the query 
+  and itself                                                                    
+                                                                                
+  position ids must restart as well for each question                           
+                                                                                
+  the loss here is binary cross entropy                                         
+
+⏺ Let me check two mechanics before writing this: that logits_to_keep can take a
+  tensor of positions in transformers 4.53.1 (so the LM head runs only at the
+  question ends, not over the whole sequence), and that Yes/No are single
+  tokens.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both work. logits_to_keep accepts a tensor of sequence positions, and Yes and
+  No are single tokens (9454 and 2753). Writing R3.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The packed run matches the individual question runs within 5e-5, which
+  confirms the mask and restarted position IDs are correct. I'm adding R3 to the
+  tests next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ R3 is implemented as R3YesNoReadout in part2/training/r3_yes_no.py, with CLI
+  name r3_yes_no. All 83 tests pass. I ran it on Qwen3-0.6B on CPU, where the
+  key check passed: the packed sequence gives the same scores as asking each
+  question alone (max difference 5e-5). I haven't synced it to the server.
+
+  How it works
+  - Sequence: query question_1 … question_K in one chat turn. Each question
+    reads Proposed answer: <option> / Is the proposed answer correct? Answer Yes
+    or No., followed by the assistant turn. The query/question split goes
+    through the model's own chat template. With Qwen3, the answer position
+    follows the empty <think></think> block, as for R0.
+  - Mask: the query only sees itself. Question k sees the query and itself,
+    causally, and never the other questions.
+  - Positions: the position ids restart right after the query for every
+    question.
+  - Score: z_k = logit(Yes) − logit(No) at the last token of question k. Yes and
+    No are single tokens in Qwen3.
+  - Probabilities: p_k = sigmoid(z_k) and π_k = p_k / Σp, computed in log space
+    so it stays stable when every p_k is tiny.
+  - Loss: binary cross entropy on z_k per question, with target 1 for the
+    correct option and 0 for the others. It's computed in fp32, averaged over
+    each sample's questions, then over the batch.
+  - Metrics: option_logits returns z_k. π_k is monotone in z_k, so accuracy, MRR
+    and flip rate come out the same as they would from π.
+  - LM head cost: the LM head runs only at the question-end positions, not over
+    the whole sequence.
+  - Yes/no questions in the data: these become two questions each, "is yes
+    correct?" and "is no correct?". That keeps the interface uniform.
+
+  What I checked
+  - Packing: the packed sequence matches each question run alone (5e-5).
+  - Independence: option 0's score is exactly unchanged (difference 0.0) when
+    the other options are reordered.
+  - Batching: batched and single-sample scores agree to 1e-4.
+  - Probabilities and gradients: π sums to 1, and every trainable weight gets a
+    gradient.
+  - Unit tests: the mask pattern and the loss (including skipping missing
+    options) are tested directly.
+
+  Things to know
+  - Class imbalance: plain BCE has one positive and K−1 negatives per sample, so
+    the model is pushed toward answering "No" and each p_k ends up near 1/K.
+    The normalisation to π makes ranking still work, but if training looks
+    sluggish, add a pos_weight to the BCE.
+  - Initial scores: the untrained scores sit in a small range (about −0.4 to 5).
+  - Server: say if you want me to zip and upload it again.
+
+✻ Cogitated for 1m 54s · done 3:26 PM
+
+❯ ok, zip and send to the same machine and extract in the same place            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The repo is re-zipped and unpacked over /workspace/third/. r3_yes_no.py is
+  there, and model.py references R3YesNoReadout. As before, the unpack
+  overwrites files, so the server's .venv and wandb/ directory are untouched,
+  and the zip is removed from the server.
+
+  To run it:
+
+  cd /workspace/third
+  uv run python -m part2.training.run --readout r3_yes_no --model
+  Qwen/Qwen3-0.6B
+
+✻ Worked for 22s · done 3:26 PM
+
+❯ awesome, in the end, lets please create a notebook where we would visualize 2 
+  things: i want to see attention maps on a concrete example, and i want to     
+  see how rope distances impact the answer, ideally comparing the readout       
+  options (r1 vs r3 for rope). you should pull readout state / model weights    
+  from wandb from corresponding run names                                       
+
+⏺ I'll build this as modules in part2/analysis/ with a thin notebook on top, in
+  the same style as before. The design:
+
+  - Pulling weights: download_from_wandb fetches the <run-name>-weights artifact
+    of each run (the adapter and readout.pt that Trainer.save uploads), and
+    load_trained rebuilds the model with those weights.
+  - Attention maps:
+    - The backbone is loaded with eager attention so the weights can be read.
+    - A forward hook captures them while the readout runs its own forward pass,
+      so the readouts need no changes.
+    - The notebook shows head-averaged heatmaps per readout and layer, plus a
+      chart of where each option's answer token puts its attention (query, own
+      option, other options).
+  - RoPE: a forward-pre-hook adds a gap to the position ids of the option or
+    question tokens, which moves them away from the query without changing any
+    token or mask. I compare R1 and R3 on accuracy, the probability of the gold
+    option, and how often the prediction changes as the gap grows. I also
+    compare accuracy by gold option position, since in R1 later options sit
+    farther from the query and in R3 they don't.
+
+  First, I'm checking that attention capture works on the 4.53 Qwen3 model with
+  a custom mask.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Attention capture works through the hook for both models. 28 layers × 16
+  heads, rows sum to 1, and the model's inputs are visible to the hook. Writing
+  the analysis package.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 85 tests pass; next I'll run the notebook end to end on CPU using randomly
+  initialised weights saved in the same layout, since no trained runs are
+  available yet. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I started the notebook run in the background and I'll check the result when it
+  finishes.
+
+⏺ Monitor(Wait for notebook execution to finish)
+  ⎿  Monitor started · task bxa064uen · timeout 15m
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Still running (no output notebook written yet). Waiting for the monitor to
+  report.
+
+⏺ Monitor(Wait for executed notebook file)
+  ⎿  Monitor started · task bdiofzboi · timeout 15m
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The notebook run is still going. I'll continue when a monitor event arrives.
+
+✻ Cogitated for 3m 11s · done 3:40 PM
+
+⏺ Background command
+  "WEIGHTS_ROOT=/private/tmp/claude-501/s/624896618528/scratchpad/fakew
+  N_SAMPLES=8 PYTHONPATH=. uv run --with nbconvert --with ipykernel jupyter
+  nbconvert --to notebook --execute part2/analysis.ipynb --output-dir
+  /private/tmp/claude-501/s/624896618528/scratchpad
+  --ExecutePreprocessor.timeout=1500 >
+  /private/tmp/claude-501/s/624896618528/scratchpad/nb.log 2>&1; tail -5
+  /private/tmp/claude-501/s/624896618528/scratchpad/nb.log" completed (exit code
+  0)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Monitor "Wait for executed notebook file" stream ended
+
+⏺ Monitor "Wait for notebook execution to finish" stream ended
+
+⏺ The notebook ran with no errors. The one "error" hit in the log is a nbformat
+  deprecation warning. Now I'm looking at the figures themselves.
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ The notebook is part2/analysis.ipynb, and the supporting code is in
+  part2/analysis/. I ran it end to end on CPU and it executes without errors.
+  The wandb download isn't tested, because no trained runs exist yet. Instead I
+  pointed it at randomly initialised weights saved in the same layout. All 85
+  tests pass.
+
+  What the notebook does
+  - Pulling weights: download_from_wandb(run_name, project, entity) fetches the
+    <run-name>-weights artifact. load_trained then rebuilds the model and loads
+    the LoRA adapter and readout.pt into it. A test checks that saved weights
+    reload to identical outputs.
+  - Run names: they default to r1_marker-Qwen3-0.6B, r2_causal-Qwen3-0.6B and
+    r3_yes_no-Qwen3-0.6B, which is what run.py produces. The project defaults to
+    part2-decisions. Edit RUNS or set WANDB_PROJECT and WANDB_ENTITY if yours
+    differ. Set WEIGHTS_ROOT to use a local folder instead of wandb.
+  - Attention maps:
+    - It loads each model with eager attention and catches the attention weights
+      with a forward hook, so the readouts themselves needed no changes.
+    - It draws head-averaged heatmaps for layers 0, 7, 14 and 27 on one
+      BANKING77 test example, with the query and options marked and the correct
+      option starred.
+    - It also charts, per layer, how much of each answer token's attention goes
+      to the query, its own option and the other options.
+  - RoPE distance:
+    - A pre-hook adds a gap (default 0, 8, 32, 128, 512, 2048) to the position
+      ids of the option tokens (R1) or question tokens (R3). The tokens and the
+      mask stay the same.
+    - It plots accuracy, the probability of the correct option, and the share of
+      predictions that change against gap 0, for R1 vs R3.
+    - It also plots accuracy by where the correct option sits. In R1 later
+      options are farther from the query, and in R3 every question starts at the
+      same distance.
+    - R2 is excluded from this part because it doesn't pass position ids.
+
+  What I checked
+  - Attention maps: they show the expected structure.
+    - R1 has full option-to-option blocks.
+    - R2 is lower-triangular with a last row for <|fim_suffix|>.
+    - R3 is block-diagonal with a query column.
+  - Mass chart: R3's "other options" share is exactly zero, as the mask
+    requires.
+  - Placeholder numbers: the RoPE numbers are meaningless, since they come from
+    untrained weights and 8 samples. Don't read anything into them.
+
+  For the real run
+  - Fixed settings: the notebook needs wandb login on the machine you run it on.
+    It uses 300 samples by default and a fixed seed.
+  - GPU: use a GPU, since eager attention at about 250 tokens with 28 layers is
+    slow on CPU.
+  - Server: I haven't uploaded this to the server. Say if you want me to zip and
+    push it.
+✻ Churned for 18s · done 3:41 PM
+
+※ recap: We're building Part 2: data, four readouts (R0 to R3) with LoRA training, metrics, wandb logging, and an analysis notebook, and the notebook just finished its local test run. Next, I'd zip and upload the repo to the server, if you want it there.
+
+❯ third on  main [?] uv run wandb login                                        
+  wandb: ERROR Find detailed error logs at:                                     
+  /var/folders/3f/bgjlz1dn1_36mgjd597nq4m80000gn/T/debug-cli.<user>.log 
+  Error: Failed to authenticate with https://api.forge.coreweave.com: <HTTP     
+  status 401 "Unauthorized">                                                    
+
+⏺ wandb login is authenticating against api.forge.coreweave.com, not wandb.ai.
+  That suggests a base URL is configured somewhere. Checking which settings are
+  set, without printing any key.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Nothing in your environment forces the CoreWeave host. No WANDB_* variables
+  are set, and the wandb settings file is empty. Your ~/.netrc has saved
+  credentials for two hosts: api.wandb.ai and api.forge.coreweave.com. The wandb
+  version in this project (0.31.3) logged in against the CoreWeave host, and
+  that host rejected the key you used with a 401. A key from your regular
+  wandb.ai account only works on api.wandb.ai. A key from a CoreWeave account
+  only works on its own host. I can't tell which of the two your account is on.
+
+  If your account is on regular wandb.ai, which is the usual case, pass the host
+  explicitly:
+
+  uv run wandb login --relogin --host=https://api.wandb.ai
+
+  The key is at https://wandb.ai/authorize. To make this stick for training runs
+  and the notebook, add this to your shell or to the server's environment:
+
+  export WANDB_BASE_URL=https://api.wandb.ai
+
+  If you do use CoreWeave's W&B, keep the default host and paste a key generated
+  on that site instead. The notebook then also needs WANDB_ENTITY and
+  WANDB_PROJECT to match what you see there.
+
+  On the server, skip the interactive login and set WANDB_API_KEY and
+  WANDB_BASE_URL as environment variables before launching a run. I can't run
+  the login for you, because it needs your key. In this session you can type ! 
+  uv run wandb login --relogin --host=https://api.wandb.ai if you want it to run
+  from here.
+
+✻ Brewed for 15s · done 3:48 PM
+
+※ recap: We're building Part 2: four readouts (R0 to R3) trained on mixed BANKING77 and Typed Decisions, plus an attention and RoPE analysis notebook pulling weights from wandb. Right now wandb login fails against the CoreWeave host; next, rerun login with the api.wandb.ai host.
