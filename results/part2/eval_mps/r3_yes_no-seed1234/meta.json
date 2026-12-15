@@ -1,0 +1,21 @@
+{
+ "run": "r3_yes_no-seed1234",
+ "readout": "r3_yes_no",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": "weights/r3_yes_no",
+ "trainable_parameters": {
+  "lora": 10092544,
+  "head": 0,
+  "total": 10092544
+ },
+ "device": "mps",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_test_seen": 336.44,
+  "banking77_test_unseen": 97.04,
+  "banking77_test_seen_shuffled": 6629.38,
+  "banking77_test_unseen_shuffled": 160.11
+ },
+ "limit": null
+}

@@ -2,6 +2,8 @@
 
     python -m part2.evaluation.collect --weights-root weights                 # R0, and R1-R3 found under weights/
     python -m part2.evaluation.collect --readouts r1_marker --weights-root results/part2/runs --tag seed4321
+    python -m part2.evaluation.collect --device mps --out-dir results/part2/eval_mps --sets banking77_test_seen \
+        banking77_test_unseen banking77_test_seen_shuffled banking77_test_unseen_shuffled   # for extras.py
 
 Everything after this (temperatures, ECE, flip rate, tables, plots) is computed from the saved scores by
 part2.evaluation.report, on a CPU.
@@ -52,7 +54,15 @@ def eval_sets():
         "uareviews_test": UAReviews().load("test"),
         "banking77_test_seen_reversed": [reversed_sample(s) for s in seen],
         "banking77_test_unseen_reversed": [reversed_sample(s) for s in unseen],
+        # a second, random order of the same queries that also moves the answer (variant 2 of the saved reorderings)
+        "banking77_test_seen_shuffled": shuffled(banking.load("test_seen_reordered")),
+        "banking77_test_unseen_shuffled": shuffled(banking.load("test_unseen_reordered")),
     }
+
+
+def shuffled(reordered):
+    """The random reordering of every query: variant 2 of the saved reorderings (variant 1 is the reversal)."""
+    return [s for s in reordered if s["meta"]["variant"] == 2]
 
 
 def find_weights(root, readout):
@@ -75,7 +85,7 @@ def run_set(model, readout, samples, batch_size, device):
     lengths = [readout.prefill_length(s) for s in samples]
     order = sorted(range(len(samples)), key=lambda i: lengths[i])
     logits, masses = [None] * len(samples), [None] * len(samples)
-    autocast = torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device == "cuda")
+    autocast = torch.autocast(device_type=device, dtype=torch.float16, enabled=device in ("cuda", "mps"))
     for start in range(0, len(order), batch_size):
         index = order[start:start + batch_size]
         batch = [samples[i] for i in index]
@@ -146,10 +156,11 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--limit", type=int, default=None, help="first N samples of every set, for a quick check")
     parser.add_argument("--out-dir", default=str(OUT_DIR))
+    parser.add_argument("--device", default=None, help="cuda, mps or cpu (default: cuda if available, else cpu)")
     args = parser.parse_args()
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    dtype = torch.float16 if device == "cuda" else torch.float32
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.float16 if device in ("cuda", "mps") else torch.float32
     sets = eval_sets()
     if args.sets:
         sets = {name: sets[name] for name in args.sets}

@@ -1,0 +1,21 @@
+{
+ "run": "r1_marker-seed4321",
+ "readout": "r1_marker",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": "results/part2/runs/r1_marker-seed4321",
+ "trainable_parameters": {
+  "lora": 10092544,
+  "head": 1024,
+  "total": 10093568
+ },
+ "device": "mps",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_test_seen": 82.19,
+  "banking77_test_unseen": 23.74,
+  "banking77_test_seen_shuffled": 82.81,
+  "banking77_test_unseen_shuffled": 23.7
+ },
+ "limit": null
+}

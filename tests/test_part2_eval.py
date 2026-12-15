@@ -12,6 +12,8 @@ import torch
 
 from part2.evaluation.calibration import ece, fit_temperature, log_probabilities, nll, reliability_bins
 from part2.evaluation.collect import reversed_sample
+from part2.evaluation.extras import flips, position_bias, risk_coverage, teacher_agreement
+from part2.evaluation.report import ScoredSet
 
 
 # ---- calibration (no model)
@@ -145,3 +147,41 @@ def test_gradients_reach_every_trainable_weight(kind):
     result = gradients(model, readout, batches, TrainConfig(micro_batch_size=2))
     assert result["unskipped_steps"][0] == 0 and result["passed"]
     assert result["n_params"]["lora_A"] == result["n_params"]["lora_B"] == 2 * 7  # 2 layers x 7 projections
+
+
+# ---- extras (no model)
+
+def scored(logits, answers, names=None, ids=None, types=None, kind="softmax"):
+    n = len(answers)
+    return ScoredSet({"logits": torch.tensor(logits, dtype=torch.float32), "answers": answers,
+                      "types": types or ["choice"] * n, "names": names or [["a", "b", "c"]] * n,
+                      "ids": ids or [f"q{i}" for i in range(n)], "prefill": [1] * n}, kind)
+
+
+def test_risk_coverage_answers_the_most_confident_first():
+    curve = risk_coverage(np.array([0.6, 0.9, 0.7, 0.8]), np.array([0.0, 1.0, 0.0, 1.0]),
+                          coverages=np.array([0.25, 0.5, 0.75, 1.0]))
+    assert np.allclose(curve, [1.0, 1.0, 2 / 3, 0.5])
+
+
+def test_position_bias_of_a_readout_that_always_picks_the_last_option():
+    s = scored([[0.0, 0.0, 5.0]] * 3, [0, 1, 2])
+    bias = position_bias({"banking77_test_seen": s, "banking77_test_unseen": s})
+    assert bias["answer_share"] == [0.0, 0.0, 1.0] and bias["accuracy_by_gold_position"] == [0.0, 0.0, 1.0]
+
+
+def test_teacher_agreement_is_zero_for_the_teacher_itself():
+    teacher = np.array([[0.7, 0.2, 0.1], [0.1, 0.1, 0.8]])
+    s = scored(np.log(teacher).tolist(), [0, 2], types=["choice", "choice"])
+    out = teacher_agreement(s, {"choice": 1.0, "noul": 1.0}, {f"q{i}": t for i, t in enumerate(teacher)})["choice"]
+    assert out["before"]["kl"] == pytest.approx(0, abs=1e-6) and out["before"]["brier"] == pytest.approx(0, abs=1e-9)
+    assert out["uniform"]["kl"] > 0.2
+
+
+def test_flips_compare_option_names_not_positions():
+    original = scored([[3.0, 0.0, 0.0], [0.0, 3.0, 0.0]], [0, 1], names=[["x", "y", "z"]] * 2)
+    reordered = scored([[0.0, 0.0, 3.0], [0.0, 0.0, 3.0]], [2, 1], names=[["z", "y", "x"]] * 2,
+                       ids=["q0~r0", "q1~r0"])
+    assert flips(original, reordered, "~r0").tolist() == [False, True]  # x stays x; y becomes x
+    with pytest.raises(AssertionError):
+        flips(original, reordered, "~r2")

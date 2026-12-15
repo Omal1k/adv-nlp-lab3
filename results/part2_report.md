@@ -120,7 +120,75 @@ where every query is a customer request, has shifted their prior towards that ca
 R0 is at chance on Nouls (50.8%, 305 yes / 295 no in gold) and its Noul temperature is 54.6, i.e. the fit flattens its
 yes/no to almost 0.5. Trained readouts reach 72–82% on Nouls and 61–68% on Choices; R3 is best on both.
 
+## Extra analyses
+
+Beyond the assignment, from the same saved scores (`python -m part2.evaluation.extras`; full tables in
+`results/part2/extras.md`, plots `plots/position_bias.png` and `plots/risk_coverage.png`). Intervals are 95% paired
+bootstraps over the queries (2,000 resamples).
+
+**Position bias.** Over the 3,080 BANKING77 test queries, R0 answers H (the last letter) 21.8% of the time instead
+of 12.5%, and its accuracy depends on where the gold option stands: 86.5% at H, 58.0% at F, a 28.5-point range.
+This letter bias is what its 28.9% flip rate measures. R1-R3 answer every position 12.1-13.0% of the time, and their
+accuracy varies by 2.8-4.2 points across positions, about the noise of ~385 queries per position.
+
+**Flip rate under a random reordering.** The reversal is one particular permutation. Variant 2 of the saved
+reorderings is a random permutation that also moves the answer; we scored it and its original order on an Apple M1
+Pro (MPS, fp16), which agrees with the T4 on the original-order answer for 3,066-3,080 of the 3,080 queries per run.
+
+| run | reversed (T4) | shuffled (MPS) |
+|---|---|---|
+| R0 letters | 28.9 [27.3, 30.5] | 29.8 [28.3, 31.5] |
+| R1 markers, seed 1234 / 4321 | 3.0 [2.3, 3.6] / 2.7 [2.2, 3.3] | 2.6 [2.1, 3.2] / 2.3 [1.8, 2.8] |
+| R2 pointer | 2.7 [2.1, 3.2] | 2.8 [2.2, 3.3] |
+| R3 yes/no, seed 1234 / 4321 | 0.1 [0.0, 0.2] / 0.0 | 0.0 [0.0, 0.1] / 0.0 |
+
+The two orders give the same picture, so R1's and R2's ~3% is a general sensitivity to the order, not an artefact
+of the reversal. R1 and R2 are not distinguishable under either order: R1 - R2 = +0.29 [-0.42, +1.01] points
+reversed, -0.13 [-0.78, +0.58] shuffled.
+
+**Are the ECE changes real?** Paired bootstrap of ECE(after) - ECE(before):
+
+| run | seen | held-out | UAReviews |
+|---|---|---|---|
+| R1, seed 1234 | -0.008 [-0.012, -0.001] | -0.023 [-0.031, -0.008] | -0.068 [-0.085, -0.044] |
+| R1, seed 4321 | -0.010 [-0.015, -0.001] | -0.030 [-0.042, -0.015] | -0.025 [-0.055, +0.011] |
+| R2 | -0.009 [-0.014, +0.000] | -0.034 [-0.041, -0.018] | **+0.080 [+0.061, +0.101]** |
+| R3, seed 1234 | -0.022 [-0.024, -0.018] | **+0.030 [+0.004, +0.047]** | -0.070 [-0.084, -0.047] |
+| R3, seed 4321 | -0.009 [-0.011, -0.006] | +0.003 [-0.010, +0.021] | -0.021 [-0.022, -0.017] |
+
+The two cases where the temperature hurt are real for the runs they were measured on. But the R3 held-out case does
+not reproduce with seed 4321 (no significant change), so "the temperature makes R3 worse on held-out intents" is a
+property of one training run, not of the readout. R3's UAReviews ECE also differs a lot between seeds (0.121 vs
+0.225 before the temperature).
+
+**Selective answering.** If a readout answers only the share of queries it is most confident about (confidence
+after the temperature), on held-out intents R1, R2 and R3 reach 90.4-92.8% accuracy on the most confident 80%
+(83-86% on all). On UAReviews R0's confidence is the most useful: 93.2% on its most confident half against 63.1%
+for R1 (seed 1234), whose confident answers are mostly the over-predicted "Question / Request for Help".
+
+**Agreement with the teacher's probabilities.** The Typed Decisions gold labels come from averaged teacher
+probabilities. KL(teacher || readout) after the temperature, in nats (uniform distribution: 0.597 on Choices, 0.239
+on Nouls):
+
+| run | Choice | Noul |
+|---|---|---|
+| R0 | 1.438 | 0.247 |
+| R1, seed 1234 / 4321 | 0.402 / 0.335 | 0.210 / 0.183 |
+| R2 | 0.347 | 0.177 |
+| R3, seed 1234 / 4321 | 0.877 / 0.550 | 0.163 / 0.163 |
+
+R1 and R2 match the teacher's Choice distributions best. R3 has the lowest KL before the temperature (0.477), but its
+T = 0.68 from BANKING77 sharpens the Typed Decisions Choices away from the teacher's softer distributions. On Nouls
+the temperatures below 1 of R1 and R2 also move them away from the teacher (0.172 → 0.210 for R1): a temperature
+fitted to hard gold labels makes a readout sharper than a teacher that is itself unsure. R0's Noul temperature of
+54.6 takes its KL from 4.50 to 0.25.
+
 ## Deviations from the specification, and failure cases
+
+- R1 reads its score at the closing `<|box_end|>` after option k; the assignment says the marker before option k.
+  With the bidirectional option block both tokens see the whole block, but it differs from the text.
+- 7 of the 2,400 BANKING77 seen test queries have the same text as a training query (duplicates in BANKING77
+  itself). Without them no accuracy changes by more than 0.01 points.
 
 - R0 runs without LoRA. `add_lora` initialises lora_B randomly, not at zero, so an untrained adapter changes the model.
 - R0 prompt: the original ending put about 6% of the mass on the letters (0.35 accuracy on 40 BANKING77 test items);

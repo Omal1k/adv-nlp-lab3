@@ -1,0 +1,21 @@
+{
+ "run": "r0_letters",
+ "readout": "r0_letters",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": null,
+ "trainable_parameters": {
+  "lora": 0,
+  "head": 0,
+  "total": 0
+ },
+ "device": "mps",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_test_seen": 111.02,
+  "banking77_test_unseen": 30.41,
+  "banking77_test_seen_shuffled": 903.24,
+  "banking77_test_unseen_shuffled": 30.91
+ },
+ "limit": null
+}
