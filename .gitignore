@@ -5,3 +5,7 @@ __pycache__/
 build/
 external/
 .DS_Store
+weights/
+artifacts/
+wandb/
+results/part2/runs/

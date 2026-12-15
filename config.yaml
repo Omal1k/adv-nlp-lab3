@@ -68,3 +68,24 @@ speed:
     - {rule: threshold, threshold: 0.7}
   larger_batch_sizes: [4, 16]
   larger_batch_setting: {rule: threshold, threshold: 0.9}   # plus the parent
+
+# ---------- Part 2: decision models (steps 3-5) ----------
+# The training settings are the TrainConfig defaults (part2/training/trainer.py) and the LoRA setup in
+# part2/training/lora.py; data splits and option orders are fixed by part2/data (seed 1234).
+part2:
+  model: Qwen/Qwen3-0.6B
+  readouts: [r0_letters, r1_marker, r2_causal, r3_yes_no]   # r0 is the backbone without LoRA, untrained
+  seed: 1234                    # the first runs of R1-R3
+  second_seed: 4321             # step 5d: the two trained readouts closest in held-out accuracy, retrained
+  eval_batch_size: 16
+  dtype: float16                # T4; heads, LoRA and the softmax in fp32
+  temperature:                  # one T per readout and question type, minimum NLL
+    choice: banking77/val       # also used for Typed Decisions Choices and UAReviews
+    noul: typed_decisions/val   # Nouls only
+  ece_bins: 15
+  flip_rate: reversed options on all 3,080 BANKING77 test queries, compared by option name
+  checks:                       # step 4, part2/evaluation/checks.py
+    r3_packed_tolerance: 1.0e-3 # max |log pi packed - log pi separate|, fp32
+    n_packed: 50
+    n_reversal: 500
+    grad_steps: 6

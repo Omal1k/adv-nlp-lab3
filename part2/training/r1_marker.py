@@ -36,6 +36,9 @@ class R1MarkerReadout(Readout):
             ends.append(len(ids) - 1)
         return ids, n_query, ends
 
+    def prefill_length(self, sample):
+        return len(self.encode(sample)[0])
+
     @staticmethod
     def attention_mask(lengths, n_queries, width, dtype, device):
         """[batch, 1, width, width] additive mask: 0 where attention is allowed, -inf where not."""

@@ -45,6 +45,9 @@ class R2CausalReadout(Readout):
             ends.append(len(ids) - 1)
         return ids + [self.query_token], ends
 
+    def prefill_length(self, sample):
+        return len(self.encode(sample)[0])
+
     def hidden_states(self, model, samples):
         """(h_q [batch, hidden], h_k [batch, max options, hidden], valid [batch, max options])."""
         encoded = [self.encode(s) for s in samples]

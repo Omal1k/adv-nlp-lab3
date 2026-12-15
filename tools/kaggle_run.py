@@ -5,6 +5,10 @@
     python tools/kaggle_run.py wait   --slug lab3-baseline    # blocks until the kernel finishes
     python tools/kaggle_run.py pull   --slug lab3-baseline    # results/ and the kernel log -> this repository
 
+Part 2 reads the trained weights from a private Kaggle dataset, mounted under /kaggle/input:
+    python tools/kaggle_run.py push --slug lab3-part2-eval --dataset <user>/<dataset> \
+        "python -m part2.evaluation.collect --weights-root /kaggle/input" ...
+
 The kernel is one Python script. The project code (part1/, tests/, data/,
 config.yaml, pyproject.toml, predictions.md and the *summary.json files of
 results/) is packed into it as a base64 zip and unpacked
@@ -26,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "build" / "kaggle"
-BUNDLE_DIRS = ["part1", "tests", "data"]
+BUNDLE_DIRS = ["part1", "part2", "tests", "data"]
 BUNDLE_FILES = ["pyproject.toml", "config.yaml", "predictions.md"]
 
 # Kaggle and Colab ship a newer transformers; Fast-dLLM v2 needs 4.53.1.
@@ -37,7 +41,7 @@ BUNDLE_FILES = ["pyproject.toml", "config.yaml", "predictions.md"]
 HUMAN_EVAL_COMMIT = "b9453e8f1865df0a0057a1383767caa400acfbcf"
 HUMAN_EVAL_DIR = "external/human-eval"
 SETUP_COMMAND = (
-    "pip install -q transformers==4.53.1 einops pytest"
+    "pip install -q transformers==4.53.1 peft==0.22.0 einops pytest"
     f" && rm -rf {HUMAN_EVAL_DIR}"
     f" && git clone -q https://github.com/openai/human-eval.git {HUMAN_EVAL_DIR}"
     f" && git -C {HUMAN_EVAL_DIR} checkout -q {HUMAN_EVAL_COMMIT}"
@@ -85,13 +89,13 @@ def kaggle_user():
     raise SystemExit("no ~/.kaggle/kaggle.json or ~/.kaggle/credentials.json")
 
 
-def make_bundle():
+def make_bundle(dirs=None):
     """Zip the project code and data, return it as a base64 string."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for folder in BUNDLE_DIRS:
+        for folder in dirs or BUNDLE_DIRS:
             for path in sorted((ROOT / folder).rglob("*")):
-                if path.is_file() and "__pycache__" not in path.parts:
+                if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".ipynb":
                     archive.write(path, path.relative_to(ROOT))
         for name in BUNDLE_FILES:
             archive.write(ROOT / name, name)
@@ -101,7 +105,7 @@ def make_bundle():
     return base64.b64encode(buffer.getvalue()).decode()
 
 
-def push(slug, commands, accelerator):
+def push(slug, commands, accelerator, datasets=(), bundle_dirs=None):
     kernel_dir = BUILD_DIR / slug
     if kernel_dir.exists():
         shutil.rmtree(kernel_dir)
@@ -109,7 +113,7 @@ def push(slug, commands, accelerator):
 
     all_commands = [SETUP_COMMAND] + commands
     runner = RUNNER_TEMPLATE.format(
-        bundle=make_bundle(), commands=json.dumps(all_commands), human_eval_dir=HUMAN_EVAL_DIR
+        bundle=make_bundle(bundle_dirs), commands=json.dumps(all_commands), human_eval_dir=HUMAN_EVAL_DIR
     )
     (kernel_dir / "run.py").write_text(runner)
 
@@ -123,7 +127,7 @@ def push(slug, commands, accelerator):
         "enable_gpu": True,
         "enable_tpu": False,
         "enable_internet": True,  # pip install and model downloads from Hugging Face
-        "dataset_sources": [],
+        "dataset_sources": list(datasets),
         "kernel_sources": [],
         "competition_sources": [],
         "model_sources": [],
@@ -196,6 +200,10 @@ def main():
     push_parser.add_argument("commands", nargs="+")
     push_parser.add_argument("--slug", required=True)
     push_parser.add_argument("--accelerator", default="NvidiaTeslaT4")
+    push_parser.add_argument("--dataset", action="append", default=[], help="<user>/<dataset> to mount, repeatable")
+    push_parser.add_argument("--bundle-dirs", nargs="+", default=None,
+                             help="folders to pack (default: all); Kaggle refuses a kernel of a few MB, so Part 2 "
+                                  "leaves data/ out and reads data/part2 from its dataset")
 
     for action in ["status", "wait", "pull"]:
         action_parser = subparsers.add_parser(action)
@@ -205,7 +213,7 @@ def main():
 
     args = parser.parse_args()
     if args.action == "push":
-        push(args.slug, args.commands, args.accelerator)
+        push(args.slug, args.commands, args.accelerator, args.dataset, args.bundle_dirs)
     elif args.action == "status":
         print(get_status(args.slug))
     elif args.action == "wait":

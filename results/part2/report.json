@@ -1,0 +1,510 @@
+{
+ "runs": [
+  {
+   "run": "r0_letters",
+   "readout": "r0_letters",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 1.9905765226812122,
+    "noul": 54.598150033144094,
+    "val_nll_choice": {
+     "before": 1.1714344575103686,
+     "after": 0.9072619946181874
+    },
+    "val_nll_noul": {
+     "before": 4.940928960432765,
+     "after": 0.7008459530670034
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.7375,
+    "low": 0.7198966178675802,
+    "high": 0.7551033821324199,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.6147058823529412,
+    "low": 0.5781269109626087,
+    "high": 0.6512848537432737,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.31666666666666665,
+    "low": 0.2794448192390345,
+    "high": 0.3538885140942988,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.5083333333333333,
+    "low": 0.46833055796665357,
+    "high": 0.548336108700013,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.7449625791594704,
+    "low": 0.7244639251602137,
+    "high": 0.765461233158727,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.12626156812326966,
+     "after": 0.03164026864446175
+    },
+    "heldout": {
+     "before": 0.23464141259170998,
+     "after": 0.0762866922753287
+    },
+    "uareviews": {
+     "before": 0.17207587364058238,
+     "after": 0.0758705597971046
+    }
+   },
+   "trainable_parameters": 0,
+   "prefill_tokens": {
+    "banking77_test": 97.45097402597402,
+    "typed_decisions_test": 302.7558333333333,
+    "uareviews_test": 147.60391479562463
+   },
+   "seconds": {
+    "banking77_val": 7.59,
+    "typed_decisions_val": 10.63,
+    "banking77_test_seen": 22.63,
+    "banking77_test_unseen": 6.31,
+    "typed_decisions_test": 34.08,
+    "uareviews_test": 24.57,
+    "banking77_test_seen_reversed": 22.27,
+    "banking77_test_unseen_reversed": 6.33
+   },
+   "drop_seen_minus_heldout": 0.12279411764705883,
+   "flip_rate_seen": 0.27125,
+   "flip_rate_unseen": 0.3514705882352941,
+   "flip_rate": 0.288961038961039,
+   "letter_mass": {
+    "banking77_test": 0.9841759996948304,
+    "typed_decisions_choice": 0.9828898121913274,
+    "typed_decisions_noul": 0.9991657252113024,
+    "uareviews_test": 0.9931450145094987
+   }
+  },
+  {
+   "run": "r1_marker-seed1234",
+   "readout": "r1_marker",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 1.376076190524091,
+    "noul": 0.7766612056270289,
+    "val_nll_choice": {
+     "before": 0.11891064738764912,
+     "after": 0.11015380891228996
+    },
+    "val_nll_noul": {
+     "before": 0.4632181029551527,
+     "after": 0.45699085596683653
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.9604166666666667,
+    "low": 0.9526159145735931,
+    "high": 0.9682174187597403,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.8514705882352941,
+    "low": 0.8247409752287475,
+    "high": 0.8782002012418407,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.625,
+    "low": 0.5862620986629373,
+    "high": 0.6637379013370627,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.7366666666666667,
+    "low": 0.7014239909369127,
+    "high": 0.7719093423964207,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.5129533678756477,
+    "low": 0.489447278818514,
+    "high": 0.5364594569327814,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.017591992259055014,
+     "after": 0.009434970500612205
+    },
+    "heldout": {
+     "before": 0.09629844966854124,
+     "after": 0.07316414040019696
+    },
+    "uareviews": {
+     "before": 0.11020327188720021,
+     "after": 0.0425975326185669
+    }
+   },
+   "trainable_parameters": 10093568,
+   "prefill_tokens": {
+    "banking77_test": 65.68863636363636,
+    "typed_decisions_test": 283.2558333333333,
+    "uareviews_test": 118.60391479562465
+   },
+   "seconds": {
+    "banking77_val": 7.0,
+    "typed_decisions_val": 13.4,
+    "banking77_test_seen": 21.24,
+    "banking77_test_unseen": 6.09,
+    "typed_decisions_test": 43.43,
+    "uareviews_test": 27.41,
+    "banking77_test_seen_reversed": 21.24,
+    "banking77_test_unseen_reversed": 6.03
+   },
+   "drop_seen_minus_heldout": 0.1089460784313726,
+   "flip_rate_seen": 0.020833333333333332,
+   "flip_rate_unseen": 0.060294117647058824,
+   "flip_rate": 0.029545454545454545
+  },
+  {
+   "run": "r1_marker-seed4321",
+   "readout": "r1_marker",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 1.6482301055703124,
+    "noul": 0.7220493520631981,
+    "val_nll_choice": {
+     "before": 0.1443517894095487,
+     "after": 0.12254601867926168
+    },
+    "val_nll_noul": {
+     "before": 0.5565001315113632,
+     "after": 0.5494891642259778
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.96625,
+    "low": 0.9590250958051335,
+    "high": 0.9734749041948666,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.8426470588235294,
+    "low": 0.8152778714950505,
+    "high": 0.8700162461520083,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.5883333333333334,
+    "low": 0.5489543023462524,
+    "high": 0.6277123643204143,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.6983333333333334,
+    "low": 0.6616071756353212,
+    "high": 0.7350594910313455,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.616580310880829,
+    "low": 0.5937144164703495,
+    "high": 0.6394462052913085,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.020119505849295234,
+     "after": 0.009790784031634978
+    },
+    "heldout": {
+     "before": 0.10724876920677404,
+     "after": 0.07773135959578131
+    },
+    "uareviews": {
+     "before": 0.09863490422449342,
+     "after": 0.07403547078443817
+    }
+   },
+   "trainable_parameters": 10093568,
+   "prefill_tokens": {
+    "banking77_test": 65.68863636363636,
+    "typed_decisions_test": 283.2558333333333,
+    "uareviews_test": 118.60391479562465
+   },
+   "seconds": {
+    "banking77_val": 7.06,
+    "typed_decisions_val": 13.44,
+    "banking77_test_seen": 21.35,
+    "banking77_test_unseen": 6.09,
+    "typed_decisions_test": 43.5,
+    "uareviews_test": 27.4,
+    "banking77_test_seen_reversed": 21.2,
+    "banking77_test_unseen_reversed": 6.09
+   },
+   "drop_seen_minus_heldout": 0.12360294117647064,
+   "flip_rate_seen": 0.015416666666666667,
+   "flip_rate_unseen": 0.06911764705882353,
+   "flip_rate": 0.02727272727272727
+  },
+  {
+   "run": "r2_causal-seed1234",
+   "readout": "r2_causal",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 1.5024133718026922,
+    "noul": 0.8373704917460468,
+    "val_nll_choice": {
+     "before": 0.13435854409488637,
+     "after": 0.11984597793117933
+    },
+    "val_nll_noul": {
+     "before": 0.5013969689826971,
+     "after": 0.4986165234456339
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.9641666666666666,
+    "low": 0.9567301404776951,
+    "high": 0.9716031928556381,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.8323529411764706,
+    "low": 0.8042757703997061,
+    "high": 0.8604301119532352,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.6083333333333333,
+    "low": 0.5692753730786136,
+    "high": 0.6473912935880529,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.7216666666666667,
+    "low": 0.6858049248527792,
+    "high": 0.7575284084805541,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.667818077144502,
+    "low": 0.6456681019153644,
+    "high": 0.6899680523736397,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.016192707107761262,
+     "after": 0.007306793547086074
+    },
+    "heldout": {
+     "before": 0.10457947304047269,
+     "after": 0.07010763833245663
+    },
+    "uareviews": {
+     "before": 0.05709262999183528,
+     "after": 0.13751384084906546
+    }
+   },
+   "trainable_parameters": 10617344,
+   "prefill_tokens": {
+    "banking77_test": 66.68863636363636,
+    "typed_decisions_test": 284.2558333333333,
+    "uareviews_test": 119.60391479562465
+   },
+   "seconds": {
+    "banking77_val": 7.2,
+    "typed_decisions_val": 13.54,
+    "banking77_test_seen": 21.49,
+    "banking77_test_unseen": 6.2,
+    "typed_decisions_test": 44.07,
+    "uareviews_test": 28.05,
+    "banking77_test_seen_reversed": 21.52,
+    "banking77_test_unseen_reversed": 6.18
+   },
+   "drop_seen_minus_heldout": 0.131813725490196,
+   "flip_rate_seen": 0.0175,
+   "flip_rate_unseen": 0.058823529411764705,
+   "flip_rate": 0.026623376623376622
+  },
+  {
+   "run": "r3_yes_no-seed1234",
+   "readout": "r3_yes_no",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 0.6785689892402295,
+    "noul": 0.9922893384749586,
+    "val_nll_choice": {
+     "before": 0.1110752709257998,
+     "after": 0.09892412776646452
+    },
+    "val_nll_noul": {
+     "before": 0.41505616678690843,
+     "after": 0.41504862250210095
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.9766666666666667,
+    "low": 0.9706270131323309,
+    "high": 0.9827063202010025,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.8558823529411764,
+    "low": 0.8294845834352687,
+    "high": 0.8822801224470842,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.6766666666666666,
+    "low": 0.6392389720285256,
+    "high": 0.7140943613048076,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.815,
+    "low": 0.7839297237433158,
+    "high": 0.8460702762566841,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.6735751295336787,
+    "low": 0.6515234940966392,
+    "high": 0.6956267649707182,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.04215387487653852,
+     "after": 0.020361260176579087
+    },
+    "heldout": {
+     "before": 0.04721444664347108,
+     "after": 0.07767703353682807
+    },
+    "uareviews": {
+     "before": 0.12135407771834474,
+     "after": 0.05100320701902972
+    }
+   },
+   "trainable_parameters": 10092544,
+   "prefill_tokens": {
+    "banking77_test": 251.45097402597403,
+    "typed_decisions_test": 355.9225,
+    "uareviews_test": 235.60391479562463
+   },
+   "seconds": {
+    "banking77_val": 26.37,
+    "typed_decisions_val": 17.43,
+    "banking77_test_seen": 81.22,
+    "banking77_test_unseen": 22.8,
+    "typed_decisions_test": 56.13,
+    "uareviews_test": 54.49,
+    "banking77_test_seen_reversed": 81.33,
+    "banking77_test_unseen_reversed": 22.84
+   },
+   "drop_seen_minus_heldout": 0.12078431372549026,
+   "flip_rate_seen": 0.0004166666666666667,
+   "flip_rate_unseen": 0.0014705882352941176,
+   "flip_rate": 0.0006493506493506494
+  },
+  {
+   "run": "r3_yes_no-seed4321",
+   "readout": "r3_yes_no",
+   "device": "Tesla T4",
+   "temperature": {
+    "choice": 0.8640260017503334,
+    "noul": 0.7940786018899596,
+    "val_nll_choice": {
+     "before": 0.11591919410542555,
+     "after": 0.11384007596305948
+    },
+    "val_nll_noul": {
+     "before": 0.42726955272877337,
+     "after": 0.42211214340583064
+    }
+   },
+   "accuracy_seen": {
+    "value": 0.9716666666666667,
+    "low": 0.9650283504198619,
+    "high": 0.9783049829134715,
+    "n": 2400
+   },
+   "accuracy_heldout": {
+    "value": 0.8529411764705882,
+    "low": 0.8263212593447311,
+    "high": 0.8795610935964453,
+    "n": 680
+   },
+   "typed_decisions_choice": {
+    "value": 0.6433333333333333,
+    "low": 0.6050041351022584,
+    "high": 0.6816625315644083,
+    "n": 600
+   },
+   "typed_decisions_noul": {
+    "value": 0.8233333333333334,
+    "low": 0.7928160687600293,
+    "high": 0.8538505979066374,
+    "n": 600
+   },
+   "uareviews_accuracy": {
+    "value": 0.6966033390903857,
+    "low": 0.6749834064534894,
+    "high": 0.7182232717272821,
+    "n": 1737
+   },
+   "uareviews_majority_share": 0.6401842256764536,
+   "ece": {
+    "seen": {
+     "before": 0.03185582995813575,
+     "after": 0.022856692962240716
+    },
+    "heldout": {
+     "before": 0.08449504919668754,
+     "after": 0.0874521164164915
+    },
+    "uareviews": {
+     "before": 0.22549977835104082,
+     "after": 0.20497645321500724
+    }
+   },
+   "trainable_parameters": 10092544,
+   "prefill_tokens": {
+    "banking77_test": 251.45097402597403,
+    "typed_decisions_test": 355.9225,
+    "uareviews_test": 235.60391479562463
+   },
+   "seconds": {
+    "banking77_val": 26.31,
+    "typed_decisions_val": 17.45,
+    "banking77_test_seen": 81.24,
+    "banking77_test_unseen": 22.9,
+    "typed_decisions_test": 56.08,
+    "uareviews_test": 54.45,
+    "banking77_test_seen_reversed": 81.14,
+    "banking77_test_unseen_reversed": 22.83
+   },
+   "drop_seen_minus_heldout": 0.11872549019607848,
+   "flip_rate_seen": 0.0,
+   "flip_rate_unseen": 0.0,
+   "flip_rate": 0.0
+  }
+ ],
+ "best_heldout": "r3_yes_no-seed1234",
+ "closest_in_heldout_accuracy": {
+  "gap": 0.004411764705882337,
+  "readouts": [
+   "r1_marker",
+   "r3_yes_no"
+  ]
+ }
+}

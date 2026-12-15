@@ -17,8 +17,11 @@ READOUTS = ("r0_letters", "r1_marker", "r2_causal", "r3_yes_no")
 
 
 def load_model(readout, model_name, device="cuda", dtype=torch.float16, gradient_checkpointing=True, seed=1234,
-               attn_implementation=None):
+               attn_implementation=None, lora=True):
     """Returns (model with LoRA, readout, tokenizer).
+
+    lora=False returns the bare backbone. R0 is evaluated this way: add_lora starts lora_B at random, not at zero,
+    so a fresh adapter already changes the model, and an untrained R0 must see the pretrained weights only.
 
     attn_implementation="eager" is needed to read the attention weights (analysis); None keeps the default (sdpa).
 
@@ -35,7 +38,7 @@ def load_model(readout, model_name, device="cuda", dtype=torch.float16, gradient
         backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     backbone.enable_input_require_grads()
 
-    model = add_lora(backbone, seed=seed)  # adapters in fp32
+    model = add_lora(backbone, seed=seed) if lora else backbone.eval()  # adapters in fp32
     hidden_size = backbone.config.hidden_size
     if readout == "r0_letters":
         head = R0LettersReadout(tokenizer)

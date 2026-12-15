@@ -1,0 +1,25 @@
+{
+ "run": "r2_causal-seed1234",
+ "readout": "r2_causal",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": "/kaggle/input/lab3-part2-weights/r2_causal",
+ "trainable_parameters": {
+  "lora": 10092544,
+  "head": 524800,
+  "total": 10617344
+ },
+ "device": "Tesla T4",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_val": 7.2,
+  "typed_decisions_val": 13.54,
+  "banking77_test_seen": 21.49,
+  "banking77_test_unseen": 6.2,
+  "typed_decisions_test": 44.07,
+  "uareviews_test": 28.05,
+  "banking77_test_seen_reversed": 21.52,
+  "banking77_test_unseen_reversed": 6.18
+ },
+ "limit": null
+}

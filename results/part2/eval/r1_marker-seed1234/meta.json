@@ -1,0 +1,25 @@
+{
+ "run": "r1_marker-seed1234",
+ "readout": "r1_marker",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": "/kaggle/input/lab3-part2-weights/r1_marker",
+ "trainable_parameters": {
+  "lora": 10092544,
+  "head": 1024,
+  "total": 10093568
+ },
+ "device": "Tesla T4",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_val": 7.0,
+  "typed_decisions_val": 13.4,
+  "banking77_test_seen": 21.24,
+  "banking77_test_unseen": 6.09,
+  "typed_decisions_test": 43.43,
+  "uareviews_test": 27.41,
+  "banking77_test_seen_reversed": 21.24,
+  "banking77_test_unseen_reversed": 6.03
+ },
+ "limit": null
+}

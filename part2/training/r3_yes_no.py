@@ -59,6 +59,10 @@ class R3YesNoReadout(Readout):
             ends.append(len(ids) - 1)
         return ids, segments, positions, ends
 
+    def prefill_length(self, sample):
+        """Length of the packed sequence: the query once and the K questions."""
+        return len(self.encode(sample)[0])
+
     @staticmethod
     def attention_mask(segments, dtype):
         """[batch, 1, T, T] additive mask from the segment of every token (-1 = padding).

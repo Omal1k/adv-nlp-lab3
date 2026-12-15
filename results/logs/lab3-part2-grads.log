@@ -1,0 +1,56 @@
+[{"stream_name":"stdout","time":1.589507358,"data":"Tue Dec 15 01:56:09 2026       \n"}
+,{"stream_name":"stdout","time":1.589570812,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.589597607,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.589602537,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.58960659,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.5896104800000002,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.5896147,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.589619011,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.6514636820000002,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.651504165,"data":"| N/A   44C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.651507864,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.651510939,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.651513385,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.651515881,"data":"| N/A   54C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.6515182080000002,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.6515205389999998,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.652098932,"data":"\n"}
+,{"stream_name":"stdout","time":1.652112225,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.652116934,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.652120837,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.652124536,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.652128515,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.653745697,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.6537574529999999,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.973338854,"data":"[kaggle] \u003e\u003e\u003e pip install -q transformers==4.53.1 peft==0.22.0 einops pytest \u0026\u0026 rm -rf external/human-eval \u0026\u0026 git clone -q https://github.com/openai/human-eval.git external/human-eval \u0026\u0026 git -C external/human-eval checkout -q b9453e8f1865df0a0057a1383767caa400acfbcf\n"}
+,{"stream_name":"stderr","time":20.231472272,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":20.231493991,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.231498071,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.231500904,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.231503584,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":21.127143027,"data":"[kaggle] \u003c\u003c\u003c exit code 0 after 0.3 min\n"}
+,{"stream_name":"stdout","time":21.127165746,"data":"[kaggle] \u003e\u003e\u003e mkdir -p data \u0026\u0026 cp -r \"$(dirname \"$(find /kaggle/input -type d -name banking77 | head -1)\")\" data/part2\n"}
+,{"stream_name":"stdout","time":27.995449722,"data":"[kaggle] \u003c\u003c\u003c exit code 0 after 0.1 min\n"}
+,{"stream_name":"stdout","time":27.995483932,"data":"[kaggle] \u003e\u003e\u003e python -m part2.evaluation.checks --only gradients --out results/part2/checks_gradients.json\n"}
+,{"stream_name":"stderr","time":54.81673959,"data":"/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers \u003c 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.53.1. Please upgrade to Transformers \u003e= 5.6.\n"}
+,{"stream_name":"stderr","time":54.816777468,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":73.847151521,"data":"/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.\n"}
+,{"stream_name":"stderr","time":73.847189079,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":85.529111663,"data":"gradients r1_marker True [True, True, True, False, True, False, False, False, False, False, False, False, False, False, False, False]\n"}
+,{"stream_name":"stdout","time":97.621316776,"data":"gradients r2_causal True [True, True, True, False, True, True, True, True, False, False, False, False, False, False, False, False]\n"}
+,{"stream_name":"stdout","time":111.108981489,"data":"gradients r3_yes_no True [True, True, True, True, False, False, False, False, True, False, False, False, False, False, False, False]\n"}
+,{"stream_name":"stdout","time":115.866044583,"data":"[kaggle] \u003c\u003c\u003c exit code 0 after 1.5 min\n"}
+,{"stream_name":"stdout","time":115.866087217,"data":"[kaggle] \u003e\u003e\u003e python -m pytest -q -rs -p no:warnings\n"}
+,{"stream_name":"stdout","time":133.404341996,"data":"........................................................................ [ 85%]\n"}
+,{"stream_name":"stdout","time":133.435864241,"data":"............                                                             [100%]\n"}
+,{"stream_name":"stdout","time":133.436198612,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":133.436210773,"data":"SKIPPED [1] tests/test_trainer.py:15: needs the Qwen tokenizer and the built data\n"}
+,{"stream_name":"stdout","time":133.436358233,"data":"84 passed, 1 skipped in 16.01s\n"}
+,{"stream_name":"stdout","time":136.732411777,"data":"[kaggle] \u003c\u003c\u003c exit code 0 after 0.3 min\n"}
+,{"stream_name":"stderr","time":138.884770146,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":138.88481143,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":139.131342759,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":139.131369118,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":139.92722505,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":140.978304224,"data":"[NbConvertApp] Writing 407844 bytes to __results__.html\n"}
+]

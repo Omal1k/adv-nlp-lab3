@@ -1,0 +1,25 @@
+{
+ "run": "r3_yes_no-seed4321",
+ "readout": "r3_yes_no",
+ "model": "Qwen/Qwen3-0.6B",
+ "weights": "results/part2/runs/r3_yes_no-seed4321",
+ "trainable_parameters": {
+  "lora": 10092544,
+  "head": 0,
+  "total": 10092544
+ },
+ "device": "Tesla T4",
+ "dtype": "torch.float16",
+ "batch_size": 16,
+ "seconds": {
+  "banking77_val": 26.31,
+  "typed_decisions_val": 17.45,
+  "banking77_test_seen": 81.24,
+  "banking77_test_unseen": 22.9,
+  "typed_decisions_test": 56.08,
+  "uareviews_test": 54.45,
+  "banking77_test_seen_reversed": 81.14,
+  "banking77_test_unseen_reversed": 22.83
+ },
+ "limit": null
+}
